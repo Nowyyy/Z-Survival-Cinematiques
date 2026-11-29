@@ -3305,6 +3305,186 @@
           "opacite": 0.3
         }
       }
+    },
+    "youtube": {
+      "p12-fin": {
+        "id": "p12-fin",
+        "nom": "dev.cinematique.plan.p12-youtube",
+        "duree": 8,
+        "decor": "carte",
+        "brume": {
+          "pres": 1050,
+          "loin": 2300,
+          "nappes": true
+        },
+        "feu": [
+          [
+            0,
+            0.3
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "fenetre": [
+          {
+            "t": 0,
+            "planches": 4
+          }
+        ],
+        "provisoire": [
+          "dev.cinematique.provisoire.youtube"
+        ],
+        "cameras": [
+          {
+            "t": 0,
+            "position": [
+              2458,
+              2085,
+              72
+            ],
+            "cible": [
+              2430,
+              1946,
+              38
+            ],
+            "focale": 36
+          },
+          {
+            "t": 6,
+            "position": [
+              2474,
+              2150,
+              96
+            ],
+            "cible": [
+              2430,
+              1952,
+              40
+            ],
+            "focale": 34,
+            "interpolation": "douce"
+          },
+          {
+            "t": 8,
+            "position": [
+              2474,
+              2150,
+              96
+            ],
+            "cible": [
+              2430,
+              1952,
+              40
+            ],
+            "focale": 34
+          }
+        ],
+        "acteurs": {
+          "zombie-fenetre": [
+            {
+              "t": 0,
+              "position": [
+                2430,
+                1926,
+                0
+              ],
+              "cap": 90,
+              "pose": "arracher",
+              "phase": 0,
+              "vitesse": 0.9
+            }
+          ],
+          "pilote": [
+            {
+              "t": 0,
+              "position": [
+                2430,
+                1990,
+                0
+              ],
+              "cap": 270,
+              "pose": "reparation",
+              "phase": 0,
+              "vitesse": 2.2
+            },
+            {
+              "t": 2,
+              "position": [
+                2430,
+                1990,
+                0
+              ],
+              "pose": "marche",
+              "phase": 0,
+              "vitesse": -0.143,
+              "objet": "colt",
+              "fondu": 0.2
+            },
+            {
+              "t": 4,
+              "position": [
+                2430,
+                2010,
+                0
+              ],
+              "pose": "repos",
+              "phase": 0,
+              "vitesse": 0.3,
+              "fondu": 0.2
+            }
+          ]
+        },
+        "sons": [
+          {
+            "t": 1,
+            "son": "zombie-gemissement",
+            "variante": 4,
+            "gain": 0.6,
+            "provisoire": true
+          }
+        ],
+        "noir": [
+          [
+            0,
+            0
+          ],
+          [
+            4.5,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "titre": {
+          "cle": "game.cinematique.titre-fin",
+          "opacite": [
+            [
+              0,
+              0
+            ],
+            [
+              5.6,
+              0
+            ],
+            [
+              6.4,
+              1
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        }
+      }
     }
   }
 }

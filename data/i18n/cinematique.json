@@ -94,5 +94,8 @@
   "dev.planche.reduit": "Mouvement réduit : la rotation est coupée (angle au curseur) et la transition des yeux est une coupe franche.",
   "dev.planche.mesure.perso": "{nom} {variante}, {niveau} : {n} triangles",
   "dev.cinematique.provisoire.eclair": "Éclair et fumée des tirs : absents (provisoire)",
-  "dev.cinematique.provisoire.sons": "Sons : recettes de la cinématique (moteur, piqué, crash, acouphène, échos, lutte, musique) et du jeu, provisoires (lot 14c)"
+  "dev.cinematique.provisoire.sons": "Sons : recettes de la cinématique (moteur, piqué, crash, acouphène, échos, lutte, musique) et du jeu, provisoires (lot 14c)",
+  "game.cinematique.titre-fin": "Z-SURVIVAL",
+  "dev.cinematique.plan.p12-youtube": "Fin de la version YouTube : recul, fondu au noir, titre",
+  "dev.cinematique.provisoire.youtube": "Version YouTube : fin et carton de titre provisoires (lot 14e)"
 }

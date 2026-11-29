@@ -6,7 +6,8 @@
 // déplace la tête de lecture. Recettes de l'atelier calculées d'habitude à la demande (preload 0) : une variante calculée ici.
 import { planSounds, renderSounds } from '../game/sound-loader.js';
 import { parseSoundMode } from '../core/sound-choice.js';
-import { sonsUtilises } from '../core/cinematique/timeline.js';
+import { sonsEntre, sonsUtilises } from '../core/cinematique/timeline.js';
+import { mixer } from '../core/cinematique/mixage.js';
 
 const json = (chemin) => fetch(chemin).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${chemin} : ${r.status}`))));
 const JOURNAL_MAX = 200;
@@ -59,6 +60,7 @@ export function creerSons({ timeline, search = '' }) {
       }
     }
     const recettes = (jeu.sounds ?? []).filter((r) => idsJeu.has(r.id)).map((r) => (r.engine === 'atelier' ? { ...r, preload: Math.max(1, Math.floor(Number(r.preload) || 0)) } : r));
+    for (const r of recettes) boucles.set(`jeu:${r.id}`, r.loop === true);
     await renderSounds(planSounds(recettes, null), { mode: parseSoundMode(search), onItem: (it) => ranger(`jeu:${it.id}`, it.variant, { samples: it.samples, sampleRate: it.sampleRate }) });
     pret = true;
   }
@@ -144,6 +146,20 @@ export function creerSons({ timeline, search = '' }) {
       actifs.clear();
     },
     pret: () => preparation,
+    // Lot 14e (mode capture) : mélange complet hors temps réel (js/core/cinematique/mixage.js) des sons calculés, aux temps de la timeline.
+    mixage(tl, sampleRate = 44100) {
+      return mixer({
+        evenements: sonsEntre(tl, -1, tl.duree),
+        duree: tl.duree,
+        sampleRate,
+        echantillons: (ev) => {
+          const liste = pcm.get(`${ev.source}:${ev.son}`);
+          if (!liste) return null;
+          const v = String(ev.variante) in liste ? String(ev.variante) : Object.keys(liste)[0];
+          return liste[v] ? { ...liste[v], boucle: boucles.get(`${ev.source}:${ev.son}`) === true } : null;
+        },
+      });
+    },
     etat: () => ({ contexte: ctx?.state ?? null, pret, erreur, sons: pcm.size, tampons: tampons.size, actifs: actifs.size, journal: journal.map((e) => ({ ...e })) }),
   };
 }

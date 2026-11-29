@@ -1009,3 +1009,12 @@ Branche `lot-14e`, partie de `lot-14c` (`fb77acf`). Fait à la suite, à la dema
 - **Mélange pur** : `js/core/cinematique/mixage.js` (événements de la timeline, échantillons, gain, boucle et durée, fondu de fin) → échantillons ; même entrée → même mélange.
 - **Script** : `scripts/capture.mjs` (Playwright, outil de développement) : écrit les images et le WAV dans un dossier, puis affiche la commande ffmpeg pour assembler la vidéo (ffmpeg n'est pas une dépendance).
 - **Tests** : mélange pur ; variante `youtube` valide ; e2e : mode capture (image PNG, WAV, commandes masquées, déterminisme d'une image).
+
+### 15.3 Partie B — mode capture et version YouTube (réalisée)
+- **Fichiers** : `js/core/cinematique/mixage.js` (pur : `mixer`, `wav`) ; `js/core/cinematique/timeline.js` (champ de plan `titre`, état `titre`) ; variante `youtube` dans `data/cinematique/niveau-1.json` ; `cinematique.html` et `css/cinematique.css` (carton de titre, mode capture) ; `js/cinematique-page/main.js` (`?capture=1`, `?fps=`, `?version=youtube`, `window.__zsCapture`) ; `js/cinematique-page/sons.js` (`mixage`) ; `scripts/capture.mjs`.
+- **Version YouTube** (`?version=youtube`) : plan 12 remplacé (8 s) : la caméra recule de la fenêtre barricadée, fondu au noir à 4,5-6 s, titre « Z-SURVIVAL » de 5,6 à 6,4 s ; 74,5 s en tout ; sans l'annonce de vague du jeu. Le titre est du texte (i18n), sans logo ni insigne.
+- **Mode capture** (`?capture=1&fps=30`) : commandes, mesure et messages masqués ; l'image ne bouge que sur demande (`__zsCapture.aller(i)`, temps i / fps, pas fixe pour le feu, la brume et le grain quand les images se suivent) ; `__zsCapture.audio()` rend le mélange complet (WAV mono 16 bits, 44 100 Hz).
+- **Script** : `node scripts/capture.mjs --version youtube --fps 30 --taille 1920x1080 --gfx eleve` écrit `captures/youtube-30/img-00000.png…` et `son.wav` (dossier ignoré par Git), puis affiche la commande ffmpeg ; options `--de` et `--a` pour une partie seulement.
+- **Essai** : capture complète en 854 × 480 au préréglage Moyen et vidéo assemblée par ffmpeg dans cet environnement (envoyée au propriétaire).
+- **Tests** : `tests/unit/capture.test.js` (variante YouTube, titre, mélange pur, WAV) ; e2e : mode capture (commandes masquées, images, titre, son complet).
+- **Limites** : la capture rend en logiciel ici (lente) ; sur une machine avec carte graphique, compter quelques minutes en 1080p. Le feu et la brume ne sont exacts qu'en capture continue (une image isolée après un saut n'a pas leur historique).

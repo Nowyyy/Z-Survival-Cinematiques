@@ -253,6 +253,13 @@ export function validerTimeline(entree, { mouvements = null, variante = null } =
       if (!ok) erreurs.push(`${ou}.fumee : { acteur (avion du plan), debut, cadence, vie, point, montee, ecart, taille [début, fin] }`);
       else fumee = { acteur: f.acteur, debut: f.debut, cadence: f.cadence, vie: f.vie, point: [...f.point], montee: f.montee, ecart: f.ecart, taille: [...f.taille] };
     }
+    // Lot 14e : carton de titre { cle (texte i18n), opacite: [[t, v]] } (version YouTube).
+    let titre = null;
+    if (p.titre !== undefined) {
+      const ti = p.titre;
+      if (!estObjet(ti) || typeof ti.cle !== 'string' || !CLE_I18N.test(ti.cle)) erreurs.push(`${ou}.titre : { cle (i18n), opacite }`);
+      else titre = { cle: ti.cle, opacite: courbe(ti.opacite, 'titre.opacite') };
+    }
     // Lot 14b (partie F) : voiles de brume verticaux { nombre, distance: [min, max], hauteur, largeur, opacite } ; ombres figées.
     let voiles = null;
     if (p.voiles !== undefined) {
@@ -271,7 +278,7 @@ export function validerTimeline(entree, { mouvements = null, variante = null } =
       return ok ? { t: e.t, type: e.type, acteur: e.acteur, tireur: e.tireur } : null;
     }).filter(Boolean);
     if (p.sang !== undefined && !Array.isArray(p.sang)) erreurs.push(`${ou}.sang : liste`);
-    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, sang, voiles, ombresFigees: fini(p.ombresFigees) ? p.ombresFigees : null, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
+    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, sang, voiles, titre, ombresFigees: fini(p.ombresFigees) ? p.ombresFigees : null, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
     debut += d;
     return plan;
   }).filter(Boolean);
@@ -497,6 +504,7 @@ export function etatA(tl, t, { reduit = false, maxFigurants = null } = {}) {
     noir: borne(courbeA(plan.noir, tl0, 0), 0, 1),
     grain: plan.grain,
     feu: borne(courbeA(plan.feu, tl0, 0), 0, 1),
+    titre: plan.titre ? { cle: plan.titre.cle, opacite: borne(courbeA(plan.titre.opacite, tl0, 0), 0, 1) } : null,
     // Épave du jeu (carte) affichée : cachée avant l'impact du plan 5 (l'avion de la cinématique arrive à sa place) ; montrée par défaut.
     epave: courbeA(plan.epave, tl0, 1) >= 0.5,
     fenetre: { id: tl.fenetreDefaut.id, planches: borne(fen.k0.planches, 0, 4), reparation: borne(lerp(rep0, rep1, fen.mode === 'coupe' ? 0 : fen.u), 0, 1) },

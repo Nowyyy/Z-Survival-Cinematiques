@@ -210,6 +210,31 @@ test('sons (lot 14c) : rien avant le geste ; après « Lecture », le moteur (so
   expect(suivi.problemes).toEqual([]);
 });
 
+test('mode capture et version YouTube (lot 14e) : commandes masquées, images au pas fixe, titre de fin, son complet en WAV', async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
+  const suivi = { externes: [], problemes: [] };
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !BRUIT.test(m.text()) && suivi.problemes.push(m.text()));
+  page.on('pageerror', (e) => suivi.problemes.push(e.message));
+  page.on('request', (r) => !r.url().startsWith(baseURL) && !r.url().startsWith('data:') && !r.url().startsWith('blob:') && suivi.externes.push(r.url()));
+  await page.goto('/cinematique.html?capture=1&version=youtube&gfx=faible&fps=30');
+  await page.waitForFunction(() => window.__zsCapture, null, { timeout: 90_000 });
+  const c = await page.evaluate(() => ({ fps: window.__zsCapture.fps, duree: window.__zsCapture.duree, images: window.__zsCapture.images, variante: window.__zsCapture.variante }));
+  expect(c).toEqual({ fps: 30, duree: 74.5, images: Math.floor(74.5 * 30) + 1, variante: 'youtube' });
+  await expect(page.locator('#cine-barre')).toBeHidden();
+  await expect(page.locator('#cine-mesure')).toBeHidden();
+  expect(await page.evaluate(() => window.__zsCapture.aller(30 * 20))).toMatchObject({ plan: 'p04-lutte' });
+  const fin = await page.evaluate((n) => window.__zsCapture.aller(n), c.images - 1);
+  expect(fin.plan).toBe('p12-fin');
+  await expect(page.locator('#cine-titre-fin')).toHaveText('Z-SURVIVAL');
+  const son = await page.evaluate(() => window.__zsCapture.audio());
+  expect(son.wav.startsWith('UklGR')).toBe(true);
+  expect(son.secondes).toBeCloseTo(74.5, 1);
+  expect(son.places).toBeGreaterThan(30);
+  expect(son.pic).toBeGreaterThan(0.1);
+  expect(suivi.externes).toEqual([]);
+  expect(suivi.problemes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };

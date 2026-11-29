@@ -21,7 +21,8 @@ const MUR_F4 = 1940; // y du mur nord de la salle de départ (fenêtre F4, Docs/
 
 describe('variantes de la timeline (saut par F4)', () => {
   it('ellipse par défaut (76,5 s) ; variante « saut-enjambe » (+0,6 s au plan 10) ; variante inconnue refusée', () => {
-    expect(tl).toMatchObject({ duree: 76.5, variante: null, variantes: ['saut-enjambe'] });
+    expect(tl).toMatchObject({ duree: 76.5, variante: null });
+    expect(tl.variantes).toEqual(expect.arrayContaining(['saut-enjambe', 'youtube']));
     expect(tlE).toMatchObject({ duree: 77.1, variante: 'saut-enjambe' });
     expect(tlE.plans[9].duree).toBe(6.6);
     expect(tlE.plans.map((p) => p.id)).toEqual(tl.plans.map((p) => p.id));

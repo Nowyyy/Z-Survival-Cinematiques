@@ -443,3 +443,27 @@
     padding-left: calc(16px + env(safe-area-inset-left));
   }
 }
+
+/* Lot 14e — carton de titre (version YouTube) et mode capture (commandes masquées : seule l'image, le voile noir, le grain et le titre restent). */
+.cine-titre-fin {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(2rem, 9vw, 7rem);
+  letter-spacing: 0.12em;
+  opacity: var(--cine-titre, 0);
+}
+
+.cine-capture .cine-haut,
+.cine-capture .cine-mesure,
+.cine-capture .cine-barre,
+.cine-capture .cine-statut,
+.cine-capture .cine-portrait {
+  display: none !important;
+}

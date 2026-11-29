@@ -18,10 +18,14 @@ import { creerVol } from './vol.js';
 import { creerActeurs } from './acteurs.js';
 import { creerSons } from './sons.js';
 import { creerSang } from './sang.js';
+import { wav } from '../core/cinematique/mixage.js';
 
 const search = pageSearch();
 const query = new URLSearchParams(search);
 const testMode = query.get('test') === '1';
+// Lot 14e : mode capture (?capture=1) : commandes masquées, images rendues à la demande au pas fixe (window.__zsCapture), son mélangé en WAV.
+const capture = query.get('capture') === '1';
+const FPS = [24, 25, 30, 50, 60].includes(Number(query.get('fps'))) ? Number(query.get('fps')) : 30;
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
 const json = (chemin) => fetch(chemin).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${chemin} : ${r.status}`))));
@@ -63,7 +67,8 @@ async function demarrer() {
   // Personnages de la cinématique (lot 14b) : données chargées d'abord, les gestes de la timeline y sont vérifiés.
   const donnees = await chargerDonneesCine();
   // ?saut=enjambe : variante de la timeline (enjambement complet de la fenêtre, lot 14b-E) ; sinon l'ellipse du montage.
-  const variante = query.get('saut') === 'enjambe' ? 'saut-enjambe' : null;
+  // ?version=youtube : fin de la version vidéo (lot 14e) ; ?saut=enjambe : enjambement complet de F4 (lot 14b-E).
+  const variante = query.get('version') === 'youtube' ? 'youtube' : query.get('saut') === 'enjambe' ? 'saut-enjambe' : null;
   const lu = validerTimeline(await json(`data/cinematique/${choisie.id}.json`), { mouvements: nomsMouvements(donnees.posesCine), variante });
   if (!lu.ok) throw new Error(lu.erreurs.slice(0, 3).join(' ; '));
   const tl = lu.valeur;
@@ -74,7 +79,7 @@ async function demarrer() {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: settings.load.anticrenelage, powerPreference: 'high-performance', preserveDrawingBuffer: testMode });
+    renderer = new THREE.WebGLRenderer({ antialias: settings.load.anticrenelage, powerPreference: 'high-performance', preserveDrawingBuffer: testMode || capture });
   } catch {
     throw new Error(t('dev.cinematique.webgl'));
   }
@@ -247,6 +252,9 @@ async function demarrer() {
     $('cine-noir').style.setProperty('--cine-noir', e.noir.toFixed(3));
     grain.appliquer(e.grain, tReel);
     afficherPlan(e);
+    const titre = $('cine-titre-fin');
+    titre.textContent = e.titre ? t(e.titre.cle) : '';
+    titre.style.setProperty('--cine-titre', (e.titre?.opacite ?? 0).toFixed(3));
     $('cine-horloge').textContent = t('dev.cinematique.horloge', { t: n1(state.t), duree: n1(tl.duree) });
     if (!glisse) temps.value = String(state.t);
   }
@@ -283,7 +291,36 @@ async function demarrer() {
   }
   dessiner(0);
   dire('');
-  requestAnimationFrame(boucle);
+  if (capture) {
+    $('app').classList.add('cine-capture');
+    let derniere = -2;
+    const peinte = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.__zsCapture = {
+      fps: FPS,
+      duree: tl.duree,
+      images: Math.floor(tl.duree * FPS) + 1,
+      variante: tl.variante,
+      // Image i au temps i / fps ; pas fixe (feu, brume, grain) quand les images se suivent.
+      async aller(i) {
+        const n = Math.max(0, Math.floor(Number(i) || 0));
+        state.t = Math.min(tl.duree, n / FPS);
+        tReel = state.t;
+        dessiner(n === derniere + 1 ? 1 / FPS : 0);
+        derniere = n;
+        await peinte();
+        return { t: state.t, plan: dernier?.plan.id ?? null };
+      },
+      // Son complet (WAV mono 16 bits, 44 100 Hz) en base 64.
+      async audio() {
+        await sons.pret();
+        const m = sons.mixage(tl);
+        const octets = wav(m.samples, m.sampleRate);
+        let bin = '';
+        for (let k = 0; k < octets.length; k += 0x8000) bin += String.fromCharCode(...octets.subarray(k, k + 0x8000));
+        return { wav: btoa(bin), secondes: m.samples.length / m.sampleRate, places: m.places, pic: m.peak };
+      },
+    };
+  } else requestAnimationFrame(boucle);
 
   hook.pret = true;
   if (testMode) {

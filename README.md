@@ -11,7 +11,10 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
   - `?t=45` : départ à 45 s ;
   - `?test=1` : accès de test `window.__zsCine` ;
   - `?sang=0|reduit|1` : niveau du sang (`blood.js`) ;
-  - `?saut=enjambe` : enjambement complet de la fenêtre F4 (sinon l'ellipse du montage).
+  - `?saut=enjambe` : enjambement complet de la fenêtre F4 (sinon l'ellipse du montage) ;
+  - `?version=youtube` : fin de la version vidéo (titre) ;
+  - `?capture=1&fps=30` : mode capture (`window.__zsCapture`).
+- Capture vidéo (lot 14e) : `node scripts/capture.mjs --version youtube --fps 30 --taille 1920x1080`, puis la commande ffmpeg affichée.
 
 ## Tests
 - `npm run lint` · `npm test` (Vitest) · `npm run test:e2e` (Playwright).
@@ -28,7 +31,7 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
 | Textes | `data/i18n/cinematique.json` |
 | Jetons de couleur | `css/cinematique-jetons.css` |
 | Fiche de référence | `Docs/ref/cinematique.md` (relevé, format, décisions, retours, mesure) |
-| Bilans | `Docs/lots/lot-14a.md`, `Docs/lots/lot-14b.md`, `Docs/lots/lot-14c.md` |
+| Bilans | `Docs/lots/lot-14a.md`, `Docs/lots/lot-14b.md`, `Docs/lots/lot-14c.md`, `Docs/lots/lot-14e.md` |
 
 ## Publication
 Le dépôt est privé : GitHub Pages y demande un abonnement, donc le workflow `pages.yml` est sauté. Une fois le dépôt public :
