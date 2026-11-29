@@ -14,7 +14,7 @@ if (!depot) {
   console.error('Usage : node scripts/copie-jeu.mjs <chemin de Z-Survival> [commit] [--ajouter a,b]');
   process.exit(1);
 }
-const git = (...a) => execFileSync('git', ['-C', depot, ...a]);
+const git = (...a) => execFileSync('git', ['-C', depot, ...a], { maxBuffer: 64 * 1024 * 1024 }); // Three.js dépasse le tampon par défaut (1 Mio)
 const commit = git('rev-parse', ref).toString().trim();
 const date = git('show', '-s', '--format=%cs', commit).toString().trim();
 const manifeste = JSON.parse(readFileSync('jeu-source.json', 'utf8'));

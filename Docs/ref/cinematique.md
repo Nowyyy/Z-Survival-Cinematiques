@@ -754,7 +754,7 @@ Le manche devient un maillage à part dans `js/core/cinematique/avion.js` (code 
 
 ### 13.7 Copie figée : besoins et arrêts
 - **Sang (partie D)** : `js/core/blood.js`, `js/game/blood-fx.js` et `data/game/blood.json` **ne sont pas dans la copie** (`jeu-source.json`). « Sang selon `blood.js` » les demande au moins pour `deathFor`, `burst`, `decalsAdd`, `settings` et `levelOf`. Leurs imports (`rng.js`, `vec.js`, `three`) sont déjà copiés.
-  - **Arrêt prévu au début de la partie D** si la copie n'a pas été complétée. Proposition (Q6) : le propriétaire demande `node scripts/copie-jeu.mjs <chemin de Z-Survival> 9835cab --ajouter js/core/blood.js,js/game/blood-fx.js,data/game/blood.json`, au **même commit**, pour que rien d'autre ne change.
+  - **Fait (Q6, à la demande du propriétaire)** : `node scripts/copie-jeu.mjs <chemin de Z-Survival> 9835cab --ajouter js/core/blood.js,js/game/blood-fx.js,data/game/blood.json`, au **même commit** : les 106 autres fichiers sont inchangés, la copie compte 109 fichiers. Le script levait `ENOBUFS` sur `vendor/three/three.core.js` (sortie de plus de 1 Mio de `execFileSync`) : son tampon passe à 64 Mio.
 - Tout le reste se fait par appel des fonctions exportées de la copie (§13.1), sans la modifier : `createV2Kit`, `buildEpochVariant`, `slotsWithEpoch`, `createPersoTexture`, `persoSpec`, `poseAt` et voisines, `createFire`, kit des armes (`coucher()`).
 - `js/menu/avatar.js` reste une référence de style : rien n'en est copié ni importé.
 
@@ -763,7 +763,9 @@ Le manche devient un maillage à part dans `js/core/cinematique/avion.js` (code 
 - **Coût prévu au pire** (plan 7 ou 8, Élevé) : 2 gros plans (≈ 3 000 triangles, 4 appels chacun avec la lueur des yeux) à la place de 2 personnages riches, les voiles (1 appel), le second feu (3 appels), les planches tenues (1 appel) : environ 60 appels et 32 000 triangles, loin des plafonds (400 et 60 000).
 - La liste des limites plan par plan affichée dans la page est inchangée (aucun code dans cette partie). Elle sera mise à jour à chaque partie suivante.
 
-### 13.9 Points à valider par le propriétaire
+### 13.9 Points validés par le propriétaire
+**Plan validé tel quel (29/11)** : Q1 à Q10 retenus comme proposés ; la copie du sang (Q6) est faite (§13.7).
+
 | Point | Proposition |
 |---|---|
 | Q1 — Os nouveaux | Squelette étendu `cine-v2` en mémoire (13 os : mâchoire, yeux, paupières, sourcils, 3 blocs de doigts par main) et poseur propre `poserOs`, sans `setAnim`. |
