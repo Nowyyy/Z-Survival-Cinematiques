@@ -994,3 +994,18 @@ Branche `lot-14c`, partie de `lot-14b` (`5fe252b`) : les sons s'appuient sur les
 - **Calcul** : environ 0,6 s de plus au chargement (8 recettes, mesure sur cette machine).
 - **Tests** : `tests/unit/sons.test.js` (recettes valides, déterministes, sous le plafond, boucles ; placement ; `sonsActifsA` pur) ; e2e : aucun son avant le geste, moteur repris à sa place après « Lecture ».
 - **Limites connues** : recettes écrites sans écoute (aucun haut-parleur ici) : timbres et niveaux à juger par le propriétaire ; la musique est une boucle de 10 s (accord tenu), pas une composition.
+
+## 15. Lot 14e — mode capture et version YouTube (relevé et plan)
+Branche `lot-14e`, partie de `lot-14c` (`fb77acf`). Fait à la suite, à la demande du propriétaire ; tout reste **provisoire**.
+
+### 15.1 Relevé
+- La page joue en temps réel (horloge de la page) : le grain, le feu (`createFire.update(dt)`), la brume du jeu avancent avec le temps réel ; une capture image par image doit leur donner un pas fixe.
+- Les sons sont calculés dans la page (échantillons) puis joués par Web Audio : pour une vidéo, il faut le mélange complet hors temps réel.
+- P8 : « la version YouTube pourra être raccourcie au lot 14e ». La fin actuelle (plan 12) est celle du premier lancement : la caméra monte jusqu'à la vue du jeu, qui n'a pas de sens hors du jeu.
+
+### 15.2 Plan
+- **Variante `youtube`** de la timeline (mécanisme des variantes du lot 14b-E) : plan 12 remplacé par une fin pour la vidéo (la caméra recule de la fenêtre, fondu au noir, carton de titre « Z-SURVIVAL » en texte de `data/i18n/cinematique.json`), 8 s au lieu de 10. Champ de plan `titre` (clé i18n, courbe d'opacité), pur.
+- **Mode capture** (`?capture=1`) : commandes masquées, taille de rendu fixée (`?largeur=1920&hauteur=1080`), aucune avance par l'horloge ; accès `window.__zsCapture` : `image(i)` rend l'image i au temps i / fps (pas fixe pour le feu et le grain) et renvoie un PNG, `audio()` renvoie le mélange complet en WAV.
+- **Mélange pur** : `js/core/cinematique/mixage.js` (événements de la timeline, échantillons, gain, boucle et durée, fondu de fin) → échantillons ; même entrée → même mélange.
+- **Script** : `scripts/capture.mjs` (Playwright, outil de développement) : écrit les images et le WAV dans un dossier, puis affiche la commande ffmpeg pour assembler la vidéo (ffmpeg n'est pas une dépendance).
+- **Tests** : mélange pur ; variante `youtube` valide ; e2e : mode capture (image PNG, WAV, commandes masquées, déterminisme d'une image).
