@@ -14,6 +14,10 @@ import { mainsActives, poignet, poseActeur, resoudrePose } from '../core/cinemat
 import { chargerArmes } from '../game/armes-chargement.js';
 import { creerKitArmes } from '../armes/rendu.js';
 import { creerUsine } from './persos-cine.js';
+import { creerPoseur } from './poseur.js';
+import { rigOf } from '../core/pose-v2.js';
+import { jointsOf } from '../core/character-parts.js';
+import { echellesCorps, rigCorps } from '../core/gabarit.js';
 
 const DEG = Math.PI / 180;
 const NIVEAUX = ['gros-plan', 'normal'];
@@ -94,6 +98,20 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
   const matBloc = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-provisoire') });
   const kitArmes = armes ? creerKitArmes({ donnees: armes.donnees, palette: armes.palette }) : null;
 
+  // Deux planches tenues (jeton --game-plank), dans le repère de l'os qui les porte : une géométrie, un appel.
+  const matPlanche = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-plank') });
+  function planchesTenues(o) {
+    const [l, h, e] = o.dimensions ?? [84, 7, 2.4];
+    const g = new THREE.BoxGeometry(l, h, e);
+    const geoms = Array.from({ length: o.planches ?? 2 }, (_, i) => g.clone().translate(0, (i - ((o.planches ?? 2) - 1) / 2) * (o.ecart ?? 9), 0));
+    const pos = geoms.flatMap((x) => [...x.toNonIndexed().attributes.position.array]);
+    const nor = geoms.flatMap((x) => [...x.toNonIndexed().attributes.normal.array]);
+    const f = new THREE.BufferGeometry();
+    f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    f.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    return new THREE.Mesh(f, matPlanche);
+  }
+
   function avion(def) {
     const a = avionIntact({ echelle: def.echelle, cockpit: def.cockpit !== false });
     const root = new THREE.Group();
@@ -140,15 +158,20 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
         inst.ctx.genre = def.modele === 'zombie' ? 'zombie' : 'player';
         inst.root.visible = false;
         root.add(inst.root);
-        // Objet tenu (lot 14b, partie D) : le Colt du kit des armes (pose « main »), accroché à l'os de la main, montré quand la timeline le dit.
-        const o = D.posesCine.objets?.colt;
-        if (def.cine === 'pilote' && kitArmes && o) {
-          const colt = kitArmes.mesh('m1911', 'a', 'main');
-          colt.position.set(...o.position);
-          colt.rotation.set(...o.rotation);
-          colt.visible = false;
-          inst.poseur.os.find((b) => b.name === o.os)?.add(colt);
-          inst.colt = colt;
+        // Objets tenus (lot 14b, parties D et E) : Colt du kit des armes (pose « main ») et deux planches, accrochés à un os, montrés quand la
+        // timeline le dit (clé objet).
+        inst.objets = {};
+        if (def.cine === 'pilote') {
+          for (const [nom, o] of Object.entries(D.posesCine.objets ?? {})) {
+            if (nom.startsWith('_')) continue;
+            const m = nom === 'colt' ? (kitArmes ? kitArmes.mesh('m1911', 'a', 'main') : null) : nom === 'planches' ? planchesTenues(o) : null;
+            if (!m) continue;
+            m.position.set(...o.position);
+            m.rotation.set(...o.rotation);
+            m.visible = false;
+            inst.poseur.os.find((b) => b.name === o.os)?.add(m);
+            inst.objets[nom] = m;
+          }
         }
         cine[n] = inst;
       }
@@ -156,8 +179,18 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
       const z = def.modele === 'zombie';
       const k = usine.kit(def.pistolet === true);
       const slot = z ? def.type : 'joueur';
-      perso = k.create(z ? 'zombie' : 'player', z ? Math.max(0, D.zombieIds.indexOf(def.type)) : 0, { choice: choix(def.variante), outfit: tenueIndex(slot, def.variante, def.tenue), wear: 0 });
+      const outfit = tenueIndex(slot, def.variante, def.tenue);
+      perso = k.create(z ? 'zombie' : 'player', z ? Math.max(0, D.zombieIds.indexOf(def.type)) : 0, { choice: choix(def.variante), outfit, wear: 0 });
       root = perso.root;
+      // Gestes de la cinématique pour un personnage du jeu (silhouettes du plan 9 qui se redressent) : poseur et contexte créés au premier geste.
+      perso.cine = () => {
+        if (!perso.ctxCine) {
+          const res = k.resolved(slot, choix(def.variante), outfit, 0);
+          const rig = rigCorps(rigOf(res, D.skeletons), D.corps);
+          perso.ctxCine = { ctx: { rig, joints: jointsOf(res, D.skeletons), echelles: echellesCorps(D.corps), posesJeu: D.posesJeu, posesCine: D.posesCine, zombie: false, genre: z ? 'zombie' : 'player', cibles: {} }, poseur: creerPoseur(perso, D.corps) };
+        }
+        return perso.ctxCine;
+      };
     } else if (def.modele === 'arme') root = kitArmes ? kitArmes.mesh(def.arme, def.variante ?? 'a', 'caisse') : new THREE.Mesh(new THREE.BoxGeometry(8, 3, 4), matBloc);
     else {
       const [w, d, h] = def.dimensions;
@@ -250,7 +283,10 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
           else o.root.rotation.y = -a.cap * DEG;
         }
         if (o.cine) cines.push({ a, o });
-        else if (o.perso) {
+        else if (o.perso && a.geste) {
+          const c = o.perso.cine();
+          c.poseur.poser(poseActeur(c.ctx, a, { graine: tl.graine, reduit }).pose);
+        } else if (o.perso) {
           const phase = CYCLIC.includes(a.pose) ? a.phase - Math.floor(a.phase) : Math.min(1, Math.max(0, a.phase));
           o.perso.setAnim(a.pose, a.pose === 'touche' ? a.phase - Math.floor(a.phase) : phase, {}, etat.t);
         }
@@ -289,7 +325,7 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
             colt.root.updateMatrixWorld(true);
             cibles.colt = local(inst, colt.root.localToWorld(new THREE.Vector3(0, 1.5, 0)));
           }
-          for (const m of NIVEAUX) if (o.cine[m].colt) o.cine[m].colt.visible = a.objet === 'colt';
+          for (const m of NIVEAUX) for (const [nom, obj3] of Object.entries(o.cine[m].objets ?? {})) obj3.visible = a.objet === nom;
           if (o.def.cine === 'pilote') mesure.objets[a.id] = a.objet ?? null;
           inst.ctx.cibles = cibles;
           const r = poseActeur(inst.ctx, a, { graine: tl.graine, reduit });

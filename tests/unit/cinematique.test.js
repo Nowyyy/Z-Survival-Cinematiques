@@ -79,7 +79,7 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
   it('personnages (P2) : pilote = Survivant (epoque-A, tenue standard, lampe) ; camarade = epoque-C en tenue boue, non jouable ; variantes existantes', () => {
     const recettes = lire('data/game/persos-epoque.json').variantes;
     const existe = (slot, id) => recettes.some((v) => v.slot === slot && v.id === id) || recettes.some((v) => v.id === id);
-    for (const id of ['pilote', 'pilote-vol', 'pilote-arme']) expect(tl.acteurs[id]).toMatchObject({ modele: 'perso', variante: 'epoque-A', tenue: 'standard', lampe: true });
+    for (const id of ['pilote', 'pilote-vol']) expect(tl.acteurs[id]).toMatchObject({ modele: 'perso', variante: 'epoque-A', tenue: 'standard', lampe: true });
     for (const id of ['camarade', 'camarade-vol']) expect(tl.acteurs[id]).toMatchObject({ variante: 'epoque-C', tenue: 'boue', cine: 'camarade' });
     // Lot 14b (partie D) : au sol, le camarade est un zombie (recette de la cinématique sur l'emplacement du marcheur).
     expect(tl.acteurs.camarade).toMatchObject({ modele: 'zombie', type: 'marcheur' });
@@ -93,9 +93,10 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     const p10 = tl.plans[9];
     const p11 = tl.plans[10];
     expect(etatA(tl, p10.debut + 3).fenetre.planches).toBe(0);
-    const planches = [0, 2, 4, 5.4].map((x) => etatA(tl, p11.debut + x).fenetre.planches);
-    expect(planches).toEqual([0, 2, 4, 4]);
-    expect(etatA(tl, p11.debut + 1).fenetre.reparation).toBeGreaterThan(0.4);
+    // Lot 14b-E : les deux planches paraissent quand le pilote les plaque (0,85 et 2,65 s), puis il les cloue (témoin de réparation).
+    const planches = [0.5, 1, 2.2, 3, 5.4].map((x) => etatA(tl, p11.debut + x).fenetre.planches);
+    expect(planches).toEqual([0, 2, 2, 4, 4]);
+    expect(etatA(tl, p11.debut + 1.5).fenetre.reparation).toBeGreaterThan(0.4);
     expect(etatA(tl, 76).fenetre.planches).toBe(4);
   });
 
@@ -190,8 +191,9 @@ describe('évaluation pure t → état', () => {
     expect(ids(42 + 1)).toEqual(['camarade', 'colt', 'pilote']);
     expect(ids(42 + 4)).toEqual(['camarade', 'pilote']); // lot 14b-D : le Colt est ramassé, plus de changement de personnage
     expect(etatA(tl, 42 + 4).acteurs.find((a) => a.id === 'pilote').objet).toBe('colt');
-    const p = etatA(tl, 58).acteurs.find((a) => a.id === 'pilote-arme');
-    expect(p.pose).toBe('marche');
+    const p = etatA(tl, 58).acteurs.find((a) => a.id === 'pilote');
+    expect(p.pose).toBe('course');
+    expect(p.objet).toBe('colt');
     expect(p.position[0]).toBeGreaterThan(1612);
   });
 

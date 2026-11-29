@@ -62,7 +62,9 @@ async function demarrer() {
   const choisie = liste.find((c) => c.id === query.get('cine')) ?? liste[0];
   // Personnages de la cinématique (lot 14b) : données chargées d'abord, les gestes de la timeline y sont vérifiés.
   const donnees = await chargerDonneesCine();
-  const lu = validerTimeline(await json(`data/cinematique/${choisie.id}.json`), { mouvements: nomsMouvements(donnees.posesCine) });
+  // ?saut=enjambe : variante de la timeline (enjambement complet de la fenêtre, lot 14b-E) ; sinon l'ellipse du montage.
+  const variante = query.get('saut') === 'enjambe' ? 'saut-enjambe' : null;
+  const lu = validerTimeline(await json(`data/cinematique/${choisie.id}.json`), { mouvements: nomsMouvements(donnees.posesCine), variante });
   if (!lu.ok) throw new Error(lu.erreurs.slice(0, 3).join(' ; '));
   const tl = lu.valeur;
   const presetParam = query.get('gfx');
@@ -274,7 +276,7 @@ async function demarrer() {
   hook.pret = true;
   if (testMode) {
     const etat = () => ({
-      pret: true, erreur: null, erreurs: [...erreurs], id: tl.id, t: state.t, duree: tl.duree, lecture: state.lecture, vitesse: state.vitesse, preset, reduit, maxFigurants,
+      pret: true, erreur: null, erreurs: [...erreurs], id: tl.id, variante: tl.variante, t: state.t, duree: tl.duree, lecture: state.lecture, vitesse: state.vitesse, preset, reduit, maxFigurants,
       plans: tl.plans.map((p) => ({ id: p.id, debut: p.debut, duree: p.duree, decor: p.decor })),
       plan: dernier ? { index: dernier.plan.index, id: dernier.plan.id, nom: t(dernier.plan.nom), decor: dernier.plan.decor, provisoire: dernier.plan.provisoire.map((k) => t(k)) } : null,
       render: { calls: mesure.calls, triangles: mesure.triangles, max: { ...mesure.max } },

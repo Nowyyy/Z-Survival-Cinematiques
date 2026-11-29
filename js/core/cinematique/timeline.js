@@ -17,7 +17,7 @@ export const PERSOS_CINE = Object.freeze(['pilote', 'camarade']);
 export const PEAUX = Object.freeze(['humain', 'zombie']);
 export const FONDU_DEFAUT = 0.15; // secondes entre deux mouvements (durations.blend de la copie)
 // Lot 14b (partie D) : objet tenu en main (Colt couché ramassé) et événements de sang (js/core/cinematique/sang.js).
-export const OBJETS = Object.freeze(['colt']);
+export const OBJETS = Object.freeze(['colt', 'planches']);
 export const SANGS = Object.freeze(['touche', 'mort']);
 export const DUREE_PLAN_MAX = 60;
 const ID_PLAN = /^p\d{2}-[a-z0-9-]{1,40}$/;
@@ -146,9 +146,19 @@ function validerVisage(v, ou, erreurs) {
 
 // → { ok, erreurs, valeur } ; valeur : copie normalisée (début de chaque plan, durée totale), null si une erreur. options.mouvements : noms des
 // gestes et poses de la cinématique (data/cinematique/poses.json) ; absent, un geste n'est vérifié que par sa forme.
-export function validerTimeline(json, { mouvements = null } = {}) {
+// options.variante : variante de la timeline (json.variantes : { nom: { idDePlan: plan } }) ; ses plans remplacent ceux de même identifiant.
+export function validerTimeline(entree, { mouvements = null, variante = null } = {}) {
   const erreurs = [];
-  if (!estObjet(json)) return { ok: false, erreurs: ['timeline : objet attendu'], valeur: null };
+  if (!estObjet(entree)) return { ok: false, erreurs: ['timeline : objet attendu'], valeur: null };
+  const variantes = estObjet(entree.variantes) ? entree.variantes : {};
+  if (entree.variantes !== undefined && !estObjet(entree.variantes)) erreurs.push('timeline : variantes (objet) attendu');
+  for (const [nom, v] of Object.entries(variantes)) {
+    if (!ID_SIMPLE.test(nom) || !estObjet(v)) erreurs.push(`variantes.${nom} : nom et objet`);
+    else for (const id of Object.keys(v)) if (!(Array.isArray(entree.plans) && entree.plans.some((p) => p?.id === id)) || v[id]?.id !== id) erreurs.push(`variantes.${nom}.${id} : plan inconnu ou id différent`);
+  }
+  const choisie = typeof variante === 'string' && estObjet(variantes[variante]) ? variante : null;
+  if (variante !== null && variante !== undefined && !choisie) erreurs.push(`timeline : variante inconnue (${variante})`);
+  const json = choisie ? { ...entree, plans: (Array.isArray(entree.plans) ? entree.plans : []).map((p) => variantes[choisie][p?.id] ?? p) } : entree;
   if (json.schema !== SCHEMA) erreurs.push(`timeline : schema ${SCHEMA} attendu`);
   if (typeof json.id !== 'string' || !ID_SIMPLE.test(json.id)) erreurs.push('timeline : id invalide');
   const graine = Number.isInteger(json.graine) ? json.graine : 1;
@@ -253,7 +263,7 @@ export function validerTimeline(json, { mouvements = null } = {}) {
     return plan;
   }).filter(Boolean);
   if (erreurs.length > 0) return { ok: false, erreurs, valeur: null };
-  return { ok: true, erreurs, valeur: { schema: SCHEMA, id: json.id, graine, acteurs: { ...defs }, reduit: { vitesseMax, angleMax }, figurants, fenetreDefaut, plans: sortie, duree: debut } };
+  return { ok: true, erreurs, valeur: { schema: SCHEMA, id: json.id, variante: choisie, variantes: Object.keys(variantes), graine, acteurs: { ...defs }, reduit: { vitesseMax, angleMax }, figurants, fenetreDefaut, plans: sortie, duree: debut } };
 }
 
 // ---------- Évaluation : t → état ----------

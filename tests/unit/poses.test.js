@@ -170,7 +170,8 @@ describe('timeline du niveau 1 : plans 2 à 4 (lot 14b-C)', () => {
 
   it('durées inchangées (76,5 s) ; personnages de la cinématique : pilote et camarade', () => {
     expect(tl.duree).toBe(76.5);
-    for (const id of ['pilote-vol', 'pilote', 'pilote-arme']) expect(tl.acteurs[id].cine).toBe('pilote');
+    for (const id of ['pilote-vol', 'pilote']) expect(tl.acteurs[id].cine).toBe('pilote');
+    expect(tl.acteurs['pilote-arme']).toBeUndefined(); // lot 14b-E : le pilote garde le Colt ramassé jusqu'à la fin
     for (const id of ['camarade-vol', 'camarade']) expect(tl.acteurs[id].cine).toBe('camarade');
     expect(tl.acteurs.bandage).toBeUndefined();
   });

@@ -900,3 +900,35 @@ Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes r
   - le retournement du pilote (ventre → assis) est caché par la coupe du plan 8 ;
   - aux plans 9 à 12, le pilote reste `pilote-arme` (pistolet du kit) : à remplacer par le Colt en main à la partie E.
 - **Tests** : `tests/unit/sol.test.js` (poses et objet tenu, gestes des plans 6 à 8, Colt sans changement de personnage, mort selon `deathFor`, glissement des pieds, sang : événements, déterminisme, niveaux, taches qui restent puis s'effacent) ; `tests/e2e/cinematique.spec.js` (Colt en main, sang affiché puis gardé au plan 9, aucun sang à `?sang=0`, budgets).
+
+### 13.13 Partie E — fuite et barricade, plans 9 à 12 (réalisée)
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/timeline.js` | **Variantes** de la timeline (`variantes: { nom: { idDePlan: plan } }`, option `variante` de `validerTimeline`) ; objet tenu `planches`. |
+| `js/cinematique-page/main.js` | `?saut=enjambe` : variante `saut-enjambe` ; sinon l'ellipse du montage. État de test : `variante`. |
+| `js/cinematique-page/acteurs.js` | Gestes de la cinématique aussi pour les personnages du jeu (silhouettes : poseur et contexte créés au premier geste) ; objets tenus génériques (Colt, deux planches au jeton `--game-plank`). |
+| `data/cinematique/poses.json` | Poses `z-couche`, `z-genou`, `z-penche`, `z-debout`, `planches-bas`, `planches-haut`, `planches-plaque` ; gestes `se-redresser`, `bras-course` (calque), `pose-planches` ; objet `planches` (os `chest`, mains sur leurs bouts par cinématique inverse). |
+
+- **Colt gardé** : `pilote-arme` (pistolet du kit) disparaît de la timeline ; le pilote garde le Colt ramassé au plan 8 (clé `objet`), le pose pendant la barricade (plan 11) et le reprend au plan 12.
+- **Plan 9** : chaque silhouette, couchée dans la brume (fin de `mortAvant`), se redresse en 1,6 s (à genoux, buste penché, tête en dernier ; bruit léger) puis avance à une allure du jeu (`marcheLente` ou `marche`, vitesses inchangées depuis le lot 14a).
+- **Plan 10** : vraie course (`course` de la copie, foulée de 78 ; calque de bras humains pliés), caméra qui suit le coureur (deux clés de plus).
+  - **Ellipse (par défaut)** : coupe de l'élan dehors à la réception dedans : fin du geste `enjamber` de la copie (phase 0,6 → 1, appui de 16), puis le pilote se retourne vers la fenêtre.
+  - **Variante `saut-enjambe`** (`?saut=enjambe`, +0,6 s : 77,1 s) : il court jusqu'au pied de F4 et l'enjambe en entier (`enjamber` de 0 à 1 en 1,2 s, à travers le mur), filmé de l'intérieur après une coupe à 3,65 s. À comparer, puis à choisir (Q8).
+- **Plan 11** : deux planches par geste (retours 2) : il les ramasse (penché), les lève, les plaque sur F4 (`pose-planches`, 0,85 s), elles paraissent sur la fenêtre et quittent ses mains, puis il les cloue (`reparation` de la copie, marteau visible, témoin de réparation) ; deux fois (0 → 2 → 4). Le zombie de la fenêtre n'avance qu'en paraissant (2,6 s), puis arrache, les bras passés entre les planches.
+- **Plan 12** : il finit de clouer, recule de la fenêtre à reculons (`marche` du joueur, phase qui décroît) et reprend le Colt ; montée de la caméra inchangée (partie F).
+- **Glissement des pieds ≤ 15 %** : toutes les marches et courses des plans 9 à 12, dans les deux variantes (silhouettes, pilote, zombie de la fenêtre), vérifiées par `tests/unit/fuite.test.js` ; le zombie de la fenêtre, qui avançait déjà caché, est corrigé.
+- **Durées** : inchangées (76,5 s) ; 77,1 s dans la variante `saut-enjambe`.
+- **Mesures** (Chromium sans carte graphique, 667 × 375 ; maximum de 6 instants par plan) :
+
+  | Plan | Élevé : appels / triangles | Moyen : appels / triangles |
+  |---|---|---|
+  | 9 | 51 / 30 879 | 56 / 26 387 |
+  | 10 | 37 / 18 273 | 35 / 20 057 |
+  | 11 | 40 / 17 607 | 32 / 17 939 |
+  | 12 | 45 / 18 841 | 35 / 19 169 |
+- **Limites affichées dans la page** : plan 9 : écho des tirs absent (son, lot 14c) ; plan 11 : deux planches par geste (propre à la cinématique) ; plan 12 : fin selon le contexte (lot 14d). Les limites « se redresser », « course », « saut » et « mains entre les planches » sont retirées.
+- **Limites connues** :
+  - les planches tenues sont portées devant la poitrine, à hauteur fixe (pas levées au-dessus des épaules) ;
+  - l'ouverture de F4 est basse (de 16 à 44 unités) : les mains du zombie passent près du linteau ;
+  - le Colt est rangé pendant la barricade sans geste pour le ranger ni le reprendre.
+- **Tests** : `tests/unit/fuite.test.js` (variantes, silhouettes, course, ellipse et enjambement, planches, zombie de la fenêtre, recul, glissement des pieds) ; `tests/e2e/cinematique.spec.js` (Colt gardé, planches tenues puis posées, silhouettes, variante `?saut=enjambe`, budgets).

@@ -141,6 +141,39 @@ test('au sol (lot 14b-D) : Colt ramassé à la main, sang selon blood.js (taches
   expect(sans.problemes).toEqual([]);
 });
 
+test('fuite et barricade (lot 14b-E) : Colt gardé, planches tenues puis posées, silhouettes ; variante « saut-enjambe » (?saut=enjambe)', async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
+  const suivi = { externes: [], problemes: [] };
+  await ouvrir(page, baseURL, suivi);
+  const aller = (x) => page.evaluate((t) => window.__zsCine.aller(t), x);
+  const p9 = await aller(50.5);
+  expect(p9.variante).toBe(null);
+  expect(p9.cine.objets.pilote).toBe('colt');
+  expect(p9.acteurs.filter((id) => id.startsWith('silhouette-')).length).toBeGreaterThan(0);
+  expect((await aller(58)).cine.objets.pilote).toBe('colt');
+  const p11 = await aller(61 + 0.4);
+  expect(p11.cine.objets.pilote).toBe('planches');
+  expect(p11.fenetre.planches).toBe(0);
+  const pose = await aller(61 + 1.2);
+  expect(pose.cine.objets.pilote).toBe(null);
+  expect(pose.fenetre.planches).toBe(2);
+  for (const x of [50.5, 58, 61.4, 64.6, 70]) {
+    const st = await aller(x);
+    expect(st.render.calls, String(x)).toBeLessThanOrEqual(400);
+    expect(st.render.triangles, String(x)).toBeLessThanOrEqual(60_000);
+  }
+  expect(suivi.problemes).toEqual([]);
+  const autre = { externes: [], problemes: [] };
+  const p2 = await page.context().newPage();
+  await ouvrir(p2, baseURL, autre, '/cinematique.html?test=1&saut=enjambe&t=59.6');
+  const e = await p2.evaluate(() => window.__zsCine.getState());
+  expect(e).toMatchObject({ variante: 'saut-enjambe', duree: 77.1 });
+  expect(e.plan.id).toBe('p10-fenetre');
+  await expect(p2.locator('#cine-horloge')).toContainText('77,1');
+  expect(autre.problemes).toEqual([]);
+  expect(suivi.externes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };
