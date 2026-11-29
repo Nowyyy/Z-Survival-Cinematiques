@@ -4,7 +4,7 @@
 > - Les textes de la page sont dans `data/i18n/cinematique.json`, les jetons de couleur dans `css/cinematique-jetons.css`.
 > - Les notes sur `tests/selection.json`, `scripts/build.mjs`, l'empreinte `?v=` et le journal concernent l'ancien emplacement dans Z-Survival.
 > - Le retour dans le jeu (déclenchement au premier « JOUER », menu Cinématiques) est le lot 14d, qui se fera dans Z-Survival.
-Branche `lot-14a`. Partie A : relevé (§1 à §7) ; décisions du propriétaire (§8) ; partie B : animatique (§9). Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
+Branche `lot-14a`. Partie A : relevé (§1 à §7) ; décisions du propriétaire (§8) ; partie B : animatique (§9). Lot 14b (visages, animations, décor) : relevé et plan au §13. Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
 **Dormante** : aucune entrée dans `jeu.html`, le menu, la sauvegarde ni le décor. On ne l'atteint que par la page technique `cinematique.html` (partie B). Le déclenchement en jeu et le menu Cinématiques appartiennent au lot 14d, qui n'est pas planifié.
 
 ## 1. Ce qui se réutilise (chemins exacts)
@@ -498,3 +498,281 @@ Toutes ces valeurs sont loin des plafonds (400 appels et 60 000 triangles). Les 
 - **Copie figée** : 114 fichiers du jeu (ceux que la page charge, relevés en la jouant dans les trois préréglages, plus la fermeture de leurs imports), pris au commit `9835cab` de `dev`. Les empreintes sont dans `jeu-source.json` et vérifiées par `tests/unit/copie-jeu.test.js`. Mise à jour : `node scripts/copie-jeu.mjs <chemin de Z-Survival> [commit]`.
 - **Propre à la cinématique** : `cinematique.html`, `css/cinematique.css`, `css/cinematique-jetons.css`, `js/cinematique-page/`, `js/core/cinematique/`, `data/cinematique/`, `data/i18n/cinematique.json`.
 - **Dans Z-Survival** : la page, les données, `js/core/cinematique/`, les tests, les jetons et les textes sont retirés de `dev`. Il reste un renvoi dans `Docs/ref/cinematique.md`. Aucune entrée du journal en v0.10.
+
+## 13. Lot 14b — relevé et plan (partie A, lecture seule)
+Branche `lot-14b`, partie de `origin/main` `294181d`. Aucun code dans cette partie : relevé de la copie figée (`jeu-source.json`, commit `9835cab`) et des avatars du menu de Z-Survival (`js/menu/avatar.js` et `css/menu.css` au même commit, lus sans rien copier). Toutes les valeurs proposées sont **provisoires**, à valider par le propriétaire (points Q1 à Q10, §13.9).
+
+### 13.1 Rig des personnages
+**Un seul squelette pour les deux genres** : `skeletons.v2` de `data/game/poses-v2.json`, 19 articulations, Euler `YXZ` (comme les `Bone` de Three.js).
+
+| Articulation | Parent | Décalage de repos | Limites `range` (radians) |
+|---|---|---|---|
+| `pelvis` (racine) | — | [0, 27, 0] | x, z ±1,7 ; y ±1,8 |
+| `spine` | pelvis | [0, 4, 0] | x −0,5 à 1,6 ; y ±1,8 ; z ±0,5 |
+| `chest` | spine | [0, 9, 0] | x −0,5 à 1 ; y ±0,9 ; z ±0,5 |
+| `neck` | chest | [0, 10, 0] | x −0,95 à 0,9 ; y ±0,9 ; z ±0,5 |
+| `head` | neck | [0, 1,5, 0] | x −0,7 à 0,9 ; y ±0,9 ; z ±0,5 |
+| `shoulderL` / `R` | chest | [±11,5, 8, 0] (corps long : ±9) | x −3,1 à 1,3 ; y ±1 ; z ±1,4 |
+| `elbowL` / `R` | shoulder | [0, −10, 0] | x −2,5 à 0,05 ; y ±1 ; z ±0,3 |
+| `wristL` / `R` | elbow | [0, −9, 0] | x, y ±1 ; z ±0,6 |
+| `hipL` / `R` | pelvis | [±5,5, 0, 0] | x −2 à 1 ; y, z ±0,7 |
+| `kneeL` / `R` | hip | [0, −12, 0] | x −0,05 à 2,5 ; y, z ±0,2 |
+| `ankleL` / `R` | knee | [0, −11,5, 0] | x ±1,15 ; y, z ±0,4 |
+| `prop` | chest | [−1,5, −4, 13] | pistolet d'origine du kit |
+| `tool` | wristR | [0, −2, 0] | marteau de la réparation |
+
+- **Conventions** (`pose-v2.js` l.1-3) : x positif = jambe ou bras vers l'arrière, colonne et tête vers l'avant, genou plié ; coude x négatif = avant-bras plié vers l'avant ; z positif = bras gauche écarté. Le côté droit reçoit y et z au signe inverse (`sideSetA`).
+- **Limites** : les `range` sont des données de contrôle. `pose-v2.js` ne les applique pas à l'exécution (seuls la cheville de `legTo` et le squelette v1 sont bornés). Les poses de la cinématique les respecteront, sauf les membres cassés du camarade (§13.5), signalés comme tels.
+- **Genre joueur et genre zombie** : même squelette et mêmes os. Différences :
+  - `kind` choisit la liste d'animations (`PLAYER_ANIMS` ou `ZOMBIE_ANIMS`, l.40-41) ; une animation inconnue du genre retombe sur `repos` ou `attente` ;
+  - la `posture` du zombie (marcheur riche : `neck` [0,12, 0, 0,14]) s'ajoute au tronc et à la tête ;
+  - l'atlas : 128 px en une tuile pour le joueur, 256 px en 2 × 2 tuiles (paliers de blessure) pour un zombie ;
+  - le joueur a le pistolet (`prop`) et le marteau (`tool`) ; le corps long (`corps` de `characters-v2.json` : épaules ±9, bras ×1,2) vaut pour les deux.
+- **Comment `character-v2.js` applique une pose** (`create`, l.282 ; `show`, l.337) :
+  1. `setAnim(anim, phase, extra, temps)` calcule `poseAtInto` (tampons propres au personnage) ;
+  2. fondu de 0,15 s (`durations.blend`) depuis la pose précédente quand l'animation change, sauf vers une mort ; touché additif de 0,25 s ;
+  3. `setAngles(pose)` : pour chaque os, rotation = angle de la pose (absent : 0), position = décalage de repos + `offsets[os]` ;
+  4. échelle de chaque os = `pose.scales[os]` × échelles du corps long (épaules ×1,2, poignets ÷1,2) ; `prop` à 0 quand une arme est tenue ; la reptation garde l'écart d'épaules d'avant.
+  - Os rigides : chaque sommet suit un seul os (poids 1), une géométrie par matière, plus un proxy d'ombre.
+- **Mécanisme proposé pour des poses propres** (rien n'est modifié dans la copie) :
+  - le kit ne publie pas `setAngles`, mais les os sont accessibles : `perso.body.skeleton.bones` (os nommés par l'identifiant d'articulation) ;
+  - nouveau module de page `js/cinematique-page/poseur.js` : `poserOs(perso, pose)` refait exactement les étapes 3 et 4 ci-dessus (positions de repos lues une fois après `create`), sans passer par `setAnim` ;
+  - la pose vient d'une fonction pure de `js/core/cinematique/poses.js` (§13.2), qui peut appeler les fonctions exportées de la copie : `poseAt`, `blendPoses`, `addPose`, `armIK`, `groundLift`, `rigOf`, `cycleSeconds`, `VAULT`, `HOLD`, `KICK`, et `fkPose` de `character-parts.js` ;
+  - **le genre n'enferme plus** : `poseAt(rig, anim, …)` prend le rig en argument. Avec `{ ...rig, kind: 'zombie' }`, le pilote peut jouer `rampe`, `course` ou `enjamber` du genre zombie (mêmes os), puis recevoir des corrections de la cinématique (bras humains par exemple).
+- **Ce qui manque** :
+  - **doigts** : une boîte « moufle » (`fingersL/R`, 12 triangles) fixée au poignet, sans os ;
+  - **mâchoire, yeux, paupières, sourcils** : ni os ni pièces. La tête est une sphère (120 triangles en riche) ; oreilles retirées dans les recettes d'époque (`earL` dans `base.retire`).
+  - `jointsOf` (`character-parts.js` l.369) ne garde que les articulations du squelette : une variante ne peut pas en ajouter, et `mergeParts` (l.529) **ignore sans bruit** une pièce dont l'os est inconnu.
+  - **Proposition (Q1)** : un squelette étendu `cine-v2`, construit **en mémoire** par la cinématique : copie de `skeletons.v2` plus des articulations ajoutées à la fin (parent avant enfant), passé à `createV2Kit` dans l'option `poses` (`{ ...poses, skeletons: { ...poses.skeletons, 'cine-v2': … } }`). Les variantes de la cinématique portent `skeleton: 'cine-v2'`. Les animations de la copie ignorent ces os (rotation nulle).
+
+    | Os ajouté | Parent | Rôle |
+    |---|---|---|
+    | `jaw` | head | bouche (ouverture, morsure), menton |
+    | `eyes` | head | yeux humains (échelle 1 → 0 à la transition) |
+    | `eyesZ` | head | yeux de zombie (échelle 0 → 1) |
+    | `lidL`, `lidR` | head | paupières (clignement, yeux clos) |
+    | `browL`, `browR` | head | sourcils (douleur, effort) |
+    | `thumbL/R`, `indexL/R`, `digitsL/R` | wrist | mains en 3 blocs (§13.3) |
+
+    13 os de plus (32 en tout) : les os passent par la texture d'os de Three.js 0.186, sans limite d'uniformes. Coût : aucun appel de plus.
+
+### 13.2 Format des poses et des clés d'animation
+**Fichier proposé (Q2) : `data/cinematique/poses.json`**, lu par `js/core/cinematique/poses.js` (pur : `validerPoses`, `poseCine`, `melanger`, `ajouter`).
+```json
+{
+  "_provisoire": "lot 14b : poses et gestes provisoires",
+  "schema": 1,
+  "squelette": { "base": "v2", "id": "cine-v2", "ajouts": [ { "id": "jaw", "parent": "head", "offset": [0, 2.2, 3.4] } ] },
+  "groupes": { "haut": ["spine", "chest", "neck", "head", "shoulderL", "elbowL", "wristL", "shoulderR", "elbowR", "wristR"], "visage": ["jaw", "eyes", "eyesZ", "lidL", "lidR", "browL", "browR"] },
+  "prises": { "poing": { "thumb": [-0.6, 0, 0.3], "index": [-1.4, 0, 0], "digits": [-1.5, 0, 0] } },
+  "poses": {
+    "assis-commandes": {
+      "base": { "anim": "repos", "phase": 0 },
+      "angles": { "hipL": [-1.5, 0, 0.1], "kneeL": [1.6, 0, 0], "spine": [0.12, 0, 0] },
+      "offsets": { "pelvis": [0, -14, 2] },
+      "mains": { "R": { "cible": "manche", "prise": "poing" }, "L": { "cible": "gaz", "prise": "poing" } },
+      "visage": { "yeux": 0, "bouche": 0.1 }
+    }
+  },
+  "gestes": {
+    "tete-tombe": { "duree": 1.2, "boucle": false, "cles": [ { "t": 0, "pose": "assis-bandage" }, { "t": 0.65, "pose": "assis-affaisse", "courbe": "douce" }, { "t": 1, "pose": "assis-affaisse" } ] },
+    "respiration-difficile": { "additif": true, "duree": 1.6, "boucle": true, "masque": "haut", "cles": [ { "t": 0, "angles": {} }, { "t": 0.4, "angles": { "chest": [-0.06, 0, 0], "jaw": [0.15, 0, 0] } } ], "bruit": { "amplitude": 0.25 } }
+  }
+}
+```
+- **Pose** : une base (animation de la copie à une phase, ou repos neutre), puis des angles absolus par os, des décalages, des échelles (yeux) et des mains :
+  - `mains` : cible nommée dans le repère de l'acteur, d'un autre acteur (épaules du pilote) ou d'un objet (manche, Colt, planche), atteinte par `armIK` de la copie, plus une `prise` (angles des 3 blocs de doigts) ;
+  - `sol: true` pose le point le plus bas au sol (`groundLift` de la copie) ;
+  - `masque` limite une pose ou un geste à un groupe d'os.
+- **Geste** : clés `{ t (0 à 1), pose | angles, courbe }`, `duree` en secondes, `boucle`, `additif` (ajouté par `addPose`), `bruit` (hasard décoratif par `rng.js`, graine de la timeline, pas fixe de 1/12 s : spasme, respiration irrégulière). Courbes : `douce` (cosinus, comme `keyedTo`), `lineaire`, `coupe`.
+- **Mélange de deux poses** : interpolation de chaque composante d'Euler (`blendPoses` de la copie : une articulation absente vaut zéro). Les poses sont écrites sans saut de ±π entre deux clés (vérifié par un test). Échelles : seuil à 0,5, sauf `eyes` et `eyesZ`, interpolées (transition des yeux).
+- **Raccord avec la timeline** (`niveau-1.json`, `etatA` reste pur) :
+  - une clé d'acteur prend `geste` (nom de `poses.json`) à la place de `pose` ; `pose` garde les animations de la copie ; `phase` et `vitesse` gardent leur sens ;
+  - `fondu` (secondes, 0,15 par défaut comme le jeu) : sur `[t1, t1 + fondu]` après une clé qui change de geste, l'état de l'acteur porte `precedent: { geste | pose, phase }` et `k` ; la page mélange les deux poses. Tout se calcule depuis les clés : **même t, même pose**, sans mémoire de l'image précédente ;
+  - `calques` : gestes additifs pondérés (`[{ "geste": "respiration-difficile", "poids": 1 }]`) ;
+  - `visage` : `{ "yeux": 0 à 1 (humain → zombie), "bouche": 0 à 1, "paupieres": 0 à 1, "expression": "douleur" }` ; `regard` : acteur ou point visé par la tête et les yeux ;
+  - `validerTimeline` reçoit les poses validées et refuse un geste inconnu.
+- **Mouvement réduit** : les gestes restent (ce ne sont pas des mouvements de caméra), mais le `bruit` des spasmes est nul, la transition des yeux devient une coupe franche et aucune secousse de caméra n'est jouée.
+- **Glissement des pieds ≤ 15 %** : marches et courses par `poseAt` de la copie (pied d'appui par cinématique inverse), `vitesse` de la clé = vitesse au sol ÷ foulée (`strides`, à l'échelle du personnage). Test Vitest : position du pied d'appui par `fkPose`, sur chaque segment de marche ou de course des plans, comme `persos-animations.test.js` du jeu. La reptation, qui n'est pas dans `LOCOMOTION`, est mesurée aux genoux et aux mains.
+
+### 13.3 Visages et mains
+**Référence : avatars du menu** (`js/menu/avatar.js`, portraits SVG 64 × 64 ; jetons de `css/menu.css` l.4731-4750).
+- Tête en ellipse de 11,5 × 13 px.
+- **Survivant** : deux points sombres (`--perso-sombre`, rayon 1,6) à ±4,5 px du centre et 2 px sous le milieu, bouche en trait courbe sombre ; casque M1 à jugulaire.
+- **Zombie** : tête penchée de 7°, orbites sombres (3,4 × 2,6), yeux luisants (`--perso-yeux`, rayon 1,6), bouche ouverte en dents de scie, sang au menton.
+- Ni nez, ni sourcils, ni oreilles.
+
+**Passage en 3D** : la tête du jeu (sphère 4,5 × 4,9 × 4,7, centre [0 ; 4,5 ; 0,2] de l'os `head`) correspond à 0,39 unité par pixel de l'avatar. Les yeux sont donc à ±1,75, environ 0,8 sous le centre, de rayon 0,6. Pièces du kit (`box`, `sphere`, `wedge`, `capsule`) sur les os de §13.1, couleurs par sommet (jetons), aucune texture nouvelle.
+
+| Variante | Contenu | Triangles en plus |
+|---|---|---|
+| **A, proche des avatars** | yeux = deux sphères aplaties sombres ; bouche = deux boîtes fines (trait courbe) sur `jaw` ; sourcils en boîte ; nez en coin (`wedge`) discret ; oreilles. Zombie : orbites sombres, yeux luisants, bouche ouverte, menton taché. | ≈ 250 |
+| **B, plus détaillée** | globes clairs, iris et pupille ; paupières ; sourcils ; nez et narines ; lèvres sur `jaw` ; menton et pommettes ; oreilles. Zombie : globes jaunis, iris éteints, lèvres retroussées. | ≈ 640 |
+| **C, relief sculpté (proposition de l'agent)** | pas de petits points colorés : une arcade en coin au-dessus d'orbites en creux, nez, pommettes et mâchoire en blocs, bouche en fente sur `jaw`. Le visage se lit par l'ombre et la lumière. Zombie : orbites plus profondes, joues creusées, lueur au fond des orbites. | ≈ 400 |
+
+- **Pourquoi C** : la cinématique se joue en lumière basse (crépuscule, cockpit, nuit et lampe) et sur un téléphone ; de petits points de couleur disparaissent à 20 px de haut, alors que des volumes francs gardent une ombre lisible. C reste dans l'esprit du jeu (blocs et coins), et le passage au zombie ne demande que de creuser.
+- **Mains en 3 blocs** (gros plan) : pouce (`thumb`), index (`index`), trois autres doigts réunis (`digits`), remplaçant la moufle ; prises nommées (`ouverte`, `poing`, `manche`, `pistolet` index tendu, `planche` à plat, `griffe` du zombie). Environ +60 triangles par main.
+- **Variante « gros plan » par personnage** :
+  - base : la variante riche d'époque (`epoque-A` + lampe : 2 228 triangles ; `epoque-C` : 2 164), oreilles remises, visage retenu, mains en 3 blocs ; **≤ 3 000 triangles** avec les mains (A ≈ 2 600, B ≈ 2 990, C ≈ 2 750, sur la base du pilote à lampe) ;
+  - **atlas de 256 px** : texture construite par la page avec les fonctions de la copie (`createPersoTexture(persoSpec({ size: 256, tiles: 1, … }))`). La disposition des régions est relative à la taille (`persoRegionRect`), donc les uv de la géométrie restent justes ; la page pose sa propre matière Lambert sur `perso.body` (256 Kio par personnage) ;
+  - **au plus 2 personnages en gros plan à la fois** (les deux plus grands à l'écran).
+- **Variante « normale »** : celle du jeu (riche en Élevé, simple en Faible et Moyen), plus un visage minimal (deux yeux et la bouche, ≈ 40 triangles), pour que le visage ne surgisse pas d'un coup au passage en gros plan.
+- **Bascule automatique (Q4)** : fonction pure `niveauxVisage(etat, options)`.
+  - Mesure : hauteur de la tête projetée, en part de la hauteur de l'écran (`2 × 4,9 × échelle / (2 d tan(champ / 2))`, champ tiré de la focale).
+  - Gros plan au-dessus de **5 %** (environ 19 px sur 375).
+  - Pour rester déterministe sans scintiller, la décision vaut pour tout un segment de caméra (entre deux clés) : maximum de la mesure sur 8 points du segment. Le niveau ne change donc qu'à une clé ou à une coupe.
+  - Une clé d'acteur peut imposer `visage: "gros-plan" | "normal"`.
+  - Le personnage existe en deux exemplaires (gros plan et normal), posés à l'identique ; seul l'un est visible.
+- **Fichier de choix** (partie B) : `data/cinematique/visages-choix.json` `{ "visage": "A" | "B" | "C" }`, lu par une fonction pure ; absent ou invalide : A.
+
+### 13.4 Camarade zombie
+**Recette propre** dans `data/cinematique/persos.json`, construite sans toucher `persos-epoque.json` :
+```json
+{
+  "_provisoire": "lot 14b : camarade zombie provisoire",
+  "schema": 1,
+  "pieces": {
+    "bandage-avant-bras": { "parts": [
+      { "id": "bandage", "joint": "elbowL", "kind": "capsule", "dims": { "r": 2.35, "h": 5, "caps": 1, "radial": 8 }, "offset": [0, -5, 0], "palette": "bandage" },
+      { "id": "bandageNoeud", "joint": "elbowL", "kind": "box", "dims": { "w": 1.6, "h": 1.2, "d": 1 }, "offset": [1.9, -6, 0.8], "palette": "bandage" },
+      { "id": "bandageTache", "joint": "elbowL", "kind": "box", "dims": { "w": 2.4, "h": 2.2, "d": 0.4 }, "offset": [0, -5.6, 2.3], "palette": "tache" }
+    ] }
+  },
+  "persos": {
+    "camarade": {
+      "depuis": { "slot": "joueur", "recette": "epoque-C", "tenue": "boue" },
+      "emplacement": "marcheur", "genre": "zombie", "squelette": "cine-v2",
+      "posture": "marcheur", "pieces": ["bandage-avant-bras"],
+      "palette": { "bandage": "--cine-bandage", "tache": "--sang-sec" },
+      "tenues": [ { "id": "humain", "palette": {} }, { "id": "zombie", "palette": { "peau": "--cine-peau-camarade" } } ]
+    }
+  }
+}
+```
+- **Construction** :
+  1. `buildEpochVariant` de la copie sur l'emplacement `joueur` et la recette `epoque-C` (pièces américaines : casque M1 de travers, ceinturon, bretelles, gourde, trousse ; avant-bras gauche découvert) ;
+  2. la page change `kind: 'zombie'`, prend la posture, le style et les contacts du marcheur riche, `skeleton: 'cine-v2'`, et ajoute le visage, les mains et le bandage ;
+  3. la variante est ajoutée, **en mémoire**, aux variantes de l'emplacement `marcheur` d'une copie de `characters-v2.json` donnée à `createV2Kit` ;
+  4. `create('zombie', indice du marcheur, { choice: 'camarade', outfit })` donne un zombie à l'atlas de 256 px en 2 × 2 tuiles, avec les 4 paliers de blessure (`setWound`) pour les plans 7 et 8. En gros plan, la page pose sa matière à 256 px en une tuile (corps propre) ; si une blessure doit se voir en gros plan, un atlas de 512 px en 2 × 2 tuiles (1 Mio) est l'option, à mesurer.
+- **Un seul personnage des plans 2 à 8** (Q5) : le camarade humain des plans 2 et 3 et le zombie sont le même objet (même géométrie, aucun saut). Ses poses viennent de la cinématique, donc le genre ne limite rien.
+- **Peau pâle** : jeton nouveau `--cine-peau-camarade` (gris jaunâtre pâle, entre `--perso-peau-joueur` et `--perso-peau-cendre`, dans `css/cinematique-jetons.css`). La tenue `humain` passe à `zombie` par `setOutfit` **au spasme** du plan 3 (tête baissée, une image) ; les deux géométries sont prêtes au chargement.
+- **Bandage taché** : pièce nouvelle (≈ 50 triangles), jeton `--cine-bandage` (blanc cassé sali) ; tache en `--sang-sec` (copie de `css/tokens.css`). Avec `?sang=0` (`levelOf` de `blood.js`), la tache prend `--cine-bandage-sale` (brun).
+- **Yeux humain → zombie** (plan 3, après le spasme) : `visage.yeux` de 0 à 1 en 0,6 s.
+  - Les yeux humains (os `eyes`) rétrécissent pendant que les yeux luisants (os `eyesZ`) grandissent ; paupières mi-closes puis ouvertes.
+  - Les yeux luisants sont des pièces de matière `glow` du kit (`MeshBasicMaterial`, propre à la variante) : la page lui donne la couleur `--perso-yeux`. Coût : +1 appel pour ce seul personnage (c'est la proposition « yeux » de `blood.json`).
+  - En mouvement réduit : coupe franche de 0 à 1.
+
+### 13.5 Animations à faire, par plan
+Durées en secondes ; « os » : groupes principaux. Départ → arrivée.
+
+**Partie C — cockpit (plans 2 à 4, 18 s)**
+
+| Plan | Nom | Durée | Os | Départ → arrivée |
+|---|---|---|---|---|
+| 2 | `assis-commandes` (pose) | tenue | bassin, jambes, tronc, bras (mains par cinématique inverse) | repos → assis ; main droite au manche, gauche à la manette des gaz |
+| 2 | `pilotage` (calque, boucle 3 s) | boucle | poignet et coude droits, tête | petites corrections du manche, regard qui balaie |
+| 2 | `assis-bandage` (pose) | tenue | jambes, tronc voûté, bras droit sur le bandage, bras gauche sur la cuisse, sourcils | repos → assis blessé |
+| 2-3 | `respiration-difficile` (calque, boucle 1,6 s, irrégulière) | boucle | poitrine, colonne, cou, épaules, mâchoire | — |
+| 3 | `tete-tombe` | 1,2 | cou, tête, colonne, bras droit qui glisse du bandage | assis blessé → affaissé |
+| 3 | silence | 1,2 | aucun (respiration à 0, paupières closes) | affaissé |
+| 3 | `spasme` | 0,5 | colonne, poitrine, cou, tête, épaules, doigts crispés | affaissé → affaissé crispé ; peau pâle à cette image |
+| 3 | `yeux-zombie` (visage) | 0,6 | `eyes`, `eyesZ`, paupières, mâchoire | humain → zombie |
+| 4 | `bond-cockpit` | 0,6 | tout le corps, bassin vers l'avant | affaissé → agrippé au pilote (mains sur ses épaules) |
+| 4 | `lutte-cockpit` (camarade) | 2 | tronc, tête vers le cou du pilote, mâchoire ouverte, bras | agrippé → morsure tentée |
+| 4 | `lutte-cockpit` (pilote) | 2 | torsion du tronc, bras (repousse la tête), tête | assis aux commandes → repousse |
+| 4 | `manche-avant` | 0,4 | bras droit du pilote, manche du cockpit | manche neutre → poussé en avant (vers 2,8 s, clé de tangage existante) |
+| 4 | vue extérieure | — | avion (clés de tangage existantes) | piqué, traînée de fumée (§13.6) |
+
+Le manche devient un maillage à part dans `js/core/cinematique/avion.js` (code propre, +1 appel dans les plans 2 à 4). Durées : inchangées, sauf **+0,5 s possible au plan 3** si le silence le demande.
+
+**Partie D — au sol (plans 5 à 8)**
+
+| Plan | Nom | Durée | Os | Départ → arrivée |
+|---|---|---|---|---|
+| 6 | `s-extirper` (pilote) | 3 | tout le corps ; mains sur le rebord de l'épave (cinématique inverse) | dans le cockpit, côté de l'aile arrachée → buste dehors, jambe qui passe |
+| 6 | `chute-herbe` | 0,8 | tout le corps | sur le rebord → `terre` |
+| 6 | `sonne` (calque) | 3,2 | tête, poitrine | `terre` + respiration |
+| 7 | `sortie-brisee` (camarade) | 2,2 | tout le corps ; coude gauche en hyperextension (+0,6 rad, hors `range`), genou tordu (y ±0,35), cheville retournée | dans l'épave → au sol, à quatre pattes |
+| 7 | `relevage-casse` | 1 | tout le corps, à-coups (clés en `coupe` et bruit) | à quatre pattes → debout de travers |
+| 7 | `marche-boiteuse` | 0,6 | `marche` de la copie, jambe gauche raide | debout → élan |
+| 7 | `saut-sur-pilote` | 0,5 | tout le corps, décalage du bassin | élan → couché sur le pilote |
+| 7 | `lutte-sol` (les deux) | 1,7 | bras (le pilote tient le zombie aux épaules), mâchoire, tête | corps à corps |
+| 7 | `coup-pied` (pilote) | 0,5 | hanche et genou droits (flexion puis extension), bassin | tenu → zombie repoussé (`terre`) |
+| 8 | `rampe` (pilote, animation zombie de la copie) | 2,4 | tout le corps | `terre` → main près du Colt |
+| 8 | `ramasser` | 0,5 | bras droit (cinématique inverse vers le Colt), prise `pistolet` | main ouverte → Colt en main |
+| 8 | `retournement` | 0,6 | bassin (y et z), tronc, jambes | ventre → dos, à demi relevé sur le coude gauche |
+| 8 | `tir-sol` ×3 | 3 × 0,3 | bras tendus, recul additif (`KICK` de la copie) | visée → visée |
+| 8 | mort du zombie | 1,2 | `mortAvant` ou `mortArriere` choisie par `deathFor` de `blood.js` | touché → au sol (sang selon `blood.js`) |
+
+- **Colt** : le Colt couché (`coucher()`, déjà sur la carte) est **rattaché à l'os `wristR`** par la page au ramassage, avec un repère de prise en données. Plus de changement de personnage : `pilote-arme` disparaît de la timeline.
+- Durées : plan 8 serré (≈ 6,1 s pour 6 s) : **+0,5 s probable**.
+
+**Partie E — fuite et barricade (plans 9 à 12)**
+
+| Plan | Nom | Durée | Os | Départ → arrivée |
+|---|---|---|---|---|
+| 9 | `se-redresser` (silhouettes) | 1,5 à 2 | tout le corps, retard du haut sur le bas (tête en dernier) | à genoux, couché → debout ; puis `marcheLente`, `marche` de la copie (allures du jeu) |
+| 9 | `recul-vise` (pilote) | 2 | `marche` à reculons, bras tendus (Colt) | repos → recul |
+| 10 | `course` (pilote) | 1,9 | `course` de la copie (genre zombie) + bras humains pompés (épaules ±0,9, coudes −1,4) | marche → course |
+| 10 | `enjambement` | 1,2 | `enjamber` de la copie (`VAULT`, appui 16) | élan dehors → réception accroupie dedans |
+| 11 | `poser-planches` ×2 | 2 × 2,2 | bras (deux planches tenues), tronc ; puis `reparation` de la copie (2 à 3 coups) | ramassées au sol → plaquées sur le cadre → clouées (0 → 2 → 4) |
+| 11 | `mains-entre-planches` (zombie dehors) | 1,1 | `arracher` de la copie, mains placées dans les jours de `plankPoses` | — |
+| 12 | `recul-final` (pilote) | 2 | jambes, tronc | réparation → repos, recul de la fenêtre |
+
+- **Saut par F4 (Q8)** : deux versions à comparer, par `?saut=ellipse|enjambe` :
+  - ellipse du montage gardée (coupe de l'élan dehors à la réception dedans, `enjamber` de 0,55 à 1) ;
+  - enjambement complet filmé de l'intérieur (+0,6 s au plan 10).
+- **Planches tenues** : deux boîtes propres à la cinématique (1 appel), cachées quand la fenêtre du jeu montre ses planches.
+- Durées : plan 11 + 0,5 s possible.
+
+**Bilan des durées** : au plus +2,1 s (plans 3, 8, 10, 11), soit **78,6 s** au maximum, dans la fourchette de 75 à 80 s. Chaque changement sera signalé à sa partie.
+
+### 13.6 Feu, fumée, ciel, campagne et brume : état réel
+- **Feu de l'épave (P4)**, déjà en place depuis le lot 14a (`js/cinematique-page/carte.js`) :
+  - `createFire` à flammes, deux foyers (moteur en 1686, 1666 ; cockpit en 1600, 1688), 64 flammes, 64 fumées, lueur au sol : 3 appels ;
+  - courbe `feu` : plan 5, 0 puis 1 à l'impact (1,55 s) ; plans 6 à 9 : 1 ; plan 10 : 1 → 0,6 ; plan 11 : 0,6 → 0,3 ; plan 12 : 0,3 → 0 à 6 s ;
+  - page : `setOptions({ particles: max(0,1, feu), glow: feu > 0,3 })`, flammes cachées sous 0,01 ;
+  - **la fumée seule du jeu** (`feu-fumee-avion`, 64 particules, 1 appel, `feux.fumeeHelico` 0 / 0,5 / 1) paraît avec l'épave à l'impact et reste seule à la fin. En Faible, elle vaut 0 : aucune fumée au plan 12, comme dans le jeu.
+  - **Ce qui manque** :
+    - l'extinction ne fait que réduire le nombre de particules : les flammes gardent leur taille (`scale` fixé à la création). Proposition : un second feu plus petit (`scale` 0,6), en fondu enchaîné pendant les plans 10 et 11, un seul visible à la fois (3 appels au plus) ;
+    - aucune lumière du feu sur les acteurs (`fire.js` n'en ajoute pas). Proposition (Q7) : une `PointLight` `--game-fire-edge` qui vacille par `rng.js`, en Moyen et Élevé, présente du début à la fin de la carte (nombre de lumières fixe : aucune recompilation), intensité suivant `feu`. À mesurer sur téléphone.
+- **Fumée en piqué** (plan 4, vue extérieure) : aucune. Proposition : traînée propre à la cinématique, `js/core/cinematique/fumee.js` (pur : bouffées émises au capot dans le repère de l'avion, laissées derrière selon le `defilement` du plateau, `rng.js`, pas de 1/12 s), points dessinés comme `fire.js`, 48 bouffées, `--game-smoke`, 1 appel. En mouvement réduit, bouffées immobiles.
+- **Ciel du crépuscule** (plans 1 à 4) :
+  - existe : dôme de `vol.js` (sphère de 24 × 12, 528 triangles, 1 appel), dégradé par sommets entre trois jetons, lumière basse `--game-ciel-soleil`, `scene.fog` à la couleur de l'horizon ;
+  - manque : disque et halo du soleil bas (2 quads, 1 appel), bandes de nuages basses (quads à transparence par sommet, 1 appel), assombrissement du plan 1 au plan 4 (couleurs interpolées selon t, pur) ;
+  - jetons : passage de `--game-ciel-*` à **`--cine-ciel-*`** (Q9), avec `--game-campagne` → `--cine-campagne` et `--game-provisoire` → `--cine-provisoire`. Un nom en `--game-` dans `cinematique-jetons.css` pourrait un jour rencontrer un jeton du jeu.
+- **Campagne** :
+  - existe : plan de 60 000 de côté, texture d'herbe du jeu teintée `--game-campagne`, qui défile par décalage de texture ; ni relief, ni haie, motif répété visible ;
+  - proposition : module pur `js/core/cinematique/campagne.js` (graine 1942) :
+    - une tuile de 6 000 de côté : parcelles en couleurs de sommets (jetons `--cine-champ-1` à `4`), haies basses le long des parcelles, bosquets, une ferme ;
+    - fusionnée en 3 × 3 tuiles (sol et volumes : 2 appels, ≤ 13 500 triangles), décalée modulo la tuile ;
+    - plus une nappe de brume basse propre à la cinématique (1 appel).
+- **Brume de la carte** :
+  - plans 6 à 10 : `nappes: false` (seul `scene.fog`, proche 200 à 300, loin 1 400 à 2 000) ; les nappes du jeu (14, 46 et 110 de haut) sont faites pour la vue de dessus ;
+  - manque : **voiles verticaux** pour les caméras basses. Proposition : module pur `js/core/cinematique/voiles.js` (positions et tailles par `rng.js` et données de plan `voiles: { nombre, distance: [min, max], hauteur }`) ; quads tournés vers la caméra autour de l'axe vertical, shader propre (bruit qui dérive comme `mist.js`, bords et pied adoucis, `--game-fog`, transparent, sans écriture de profondeur) ; tous fusionnés : 1 appel, ≤ 16 quads ; bruit immobile en mouvement réduit. Au plan 9, les voiles passent entre la caméra et les silhouettes.
+  - Ce sont des maillages transparents de la scène : ni `filter`, ni post-traitement.
+
+### 13.7 Copie figée : besoins et arrêts
+- **Sang (partie D)** : `js/core/blood.js`, `js/game/blood-fx.js` et `data/game/blood.json` **ne sont pas dans la copie** (`jeu-source.json`). « Sang selon `blood.js` » les demande au moins pour `deathFor`, `burst`, `decalsAdd`, `settings` et `levelOf`. Leurs imports (`rng.js`, `vec.js`, `three`) sont déjà copiés.
+  - **Arrêt prévu au début de la partie D** si la copie n'a pas été complétée. Proposition (Q6) : le propriétaire demande `node scripts/copie-jeu.mjs <chemin de Z-Survival> 9835cab --ajouter js/core/blood.js,js/game/blood-fx.js,data/game/blood.json`, au **même commit**, pour que rien d'autre ne change.
+- Tout le reste se fait par appel des fonctions exportées de la copie (§13.1), sans la modifier : `createV2Kit`, `buildEpochVariant`, `slotsWithEpoch`, `createPersoTexture`, `persoSpec`, `poseAt` et voisines, `createFire`, kit des armes (`coucher()`).
+- `js/menu/avatar.js` reste une référence de style : rien n'en est copié ni importé.
+
+### 13.8 Mesures et limites (partie A)
+- Aucun changement de rendu dans cette partie : les mesures restent celles du lot 14a (§9 et §11). Au pire 49 appels et 29 935 triangles en Élevé, 53 appels et 22 747 triangles en Moyen (plan 9) ; 60 i/s au Moyen sur les téléphones du propriétaire.
+- **Coût prévu au pire** (plan 7 ou 8, Élevé) : 2 gros plans (≈ 3 000 triangles, 4 appels chacun avec la lueur des yeux) à la place de 2 personnages riches, les voiles (1 appel), le second feu (3 appels), les planches tenues (1 appel) : environ 60 appels et 32 000 triangles, loin des plafonds (400 et 60 000).
+- La liste des limites plan par plan affichée dans la page est inchangée (aucun code dans cette partie). Elle sera mise à jour à chaque partie suivante.
+
+### 13.9 Points à valider par le propriétaire
+| Point | Proposition |
+|---|---|
+| Q1 — Os nouveaux | Squelette étendu `cine-v2` en mémoire (13 os : mâchoire, yeux, paupières, sourcils, 3 blocs de doigts par main) et poseur propre `poserOs`, sans `setAnim`. |
+| Q2 — Format | `data/cinematique/poses.json` (poses, gestes, prises) ; clés `geste`, `fondu`, `calques`, `visage`, `regard` dans la timeline. |
+| Q3 — Visages | Planche de la partie B : A (avatars), B (détaillée), C (relief sculpté). |
+| Q4 — Gros plan | Seuil de 5 % de la hauteur de l'écran, décision par segment de caméra, au plus 2 ; visage minimal au niveau normal. |
+| Q5 — Camarade | Un seul personnage de genre zombie des plans 2 à 8 ; peau pâle au spasme ; yeux en fondu de 0,6 s (coupe en mouvement réduit). |
+| Q6 — Copie | Ajout de `blood.js`, `blood-fx.js` et `blood.json` au commit `9835cab`, à demander avant la partie D. |
+| Q7 — Lumière du feu | Une `PointLight` vacillante en Moyen et Élevé, sous réserve de la mesure sur téléphone. |
+| Q8 — Saut F4 | Deux versions comparées à la partie E (`?saut=ellipse` ou `?saut=enjambe`). |
+| Q9 — Jetons | `--game-ciel-*`, `--game-campagne` et `--game-provisoire` renommés en `--cine-*` (partie F, ou B si le propriétaire préfère). |
+| Q10 — Durées | Au plus +2,1 s (plans 3, 8, 10, 11), soit 78,6 s ; chaque changement signalé. |
