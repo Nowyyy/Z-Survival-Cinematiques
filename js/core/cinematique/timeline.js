@@ -16,6 +16,9 @@ export const PLACES_AVION = Object.freeze(['pilote', 'arriere']);
 export const PERSOS_CINE = Object.freeze(['pilote', 'camarade']);
 export const PEAUX = Object.freeze(['humain', 'zombie']);
 export const FONDU_DEFAUT = 0.15; // secondes entre deux mouvements (durations.blend de la copie)
+// Lot 14b (partie D) : objet tenu en main (Colt couché ramassé) et événements de sang (js/core/cinematique/sang.js).
+export const OBJETS = Object.freeze(['colt']);
+export const SANGS = Object.freeze(['touche', 'mort']);
 export const DUREE_PLAN_MAX = 60;
 const ID_PLAN = /^p\d{2}-[a-z0-9-]{1,40}$/;
 const ID_SIMPLE = /^[a-z0-9][a-z0-9-]{0,40}$/;
@@ -121,7 +124,7 @@ function validerActeurDef(id, a, erreurs, defs) {
   if (a.modele === 'arme' && typeof a.arme !== 'string') erreurs.push(`${ou} : arme attendue`);
   if (a.modele === 'bloc' && !(vec3(a.dimensions) && a.dimensions.every((v) => v > 0))) erreurs.push(`${ou} : dimensions [largeur, profondeur, hauteur] attendues`);
   if (a.modele === 'bloc' && (typeof a.libelle !== 'string' || !CLE_I18N.test(a.libelle))) erreurs.push(`${ou} : libelle (clé i18n) attendu`);
-  if ('cine' in a && (a.modele !== 'perso' || !PERSOS_CINE.includes(a.cine))) erreurs.push(`${ou} : cine parmi ${PERSOS_CINE.join(', ')} (personnage)`);
+  if ('cine' in a && (!['perso', 'zombie'].includes(a.modele) || !PERSOS_CINE.includes(a.cine))) erreurs.push(`${ou} : cine parmi ${PERSOS_CINE.join(', ')} (personnage ou zombie)`);
   if ('visage' in a) validerVisage(a.visage, `${ou}.visage`, erreurs);
   if ('attache' in a) {
     const p = a.attache;
@@ -189,7 +192,8 @@ export function validerTimeline(json, { mouvements = null } = {}) {
         erreurs.push(`${ou}.acteurs.${id} : acteur inconnu`);
         continue;
       }
-      const poses = def.modele === 'perso' ? PLAYER_ANIMS : def.modele === 'zombie' ? ZOMBIE_ANIMS : null;
+      // Personnage de la cinématique (cine) : animations de la copie des deux genres (même squelette ; js/core/cinematique/poses.js choisit le genre).
+      const poses = def.cine ? [...new Set([...PLAYER_ANIMS, ...ZOMBIE_ANIMS])] : def.modele === 'perso' ? PLAYER_ANIMS : def.modele === 'zombie' ? ZOMBIE_ANIMS : null;
       acteurs[id] = validerCles(cles, `${ou}.acteurs.${id}`, d, erreurs, (k, o) => {
         if ('position' in k && !vec3(k.position)) erreurs.push(`${o} : position [x, y, h]`);
         for (const c of ['cap', 'tangage', 'roulis', 'phase', 'vitesse']) if (c in k && !fini(k[c])) erreurs.push(`${o} : ${c} numérique`);
@@ -202,6 +206,7 @@ export function validerTimeline(json, { mouvements = null } = {}) {
         if ('calques' in k && !(Array.isArray(k.calques) && k.calques.every((c) => estObjet(c) && typeof c.geste === 'string' && (!Array.isArray(mouvements) || mouvements.includes(c.geste)) && (!('poids' in c) || fini(c.poids))))) erreurs.push(`${o} : calques [{ geste, poids }]`);
         if ('visage' in k) validerVisage(k.visage, `${o}.visage`, erreurs);
         if ('manche' in k && (def.modele !== 'avion-intact' || !fini(k.manche))) erreurs.push(`${o} : manche (degrés) pour un avion`);
+        if ('objet' in k && (!poses || (k.objet !== null && !OBJETS.includes(k.objet)))) erreurs.push(`${o} : objet parmi ${OBJETS.join(', ')} ou null`);
       });
       if (acteurs[id].length > 0 && !vec3(acteurs[id][0].position)) erreurs.push(`${ou}.acteurs.${id}[0] : la première clé donne la position`);
     }
@@ -235,7 +240,15 @@ export function validerTimeline(json, { mouvements = null } = {}) {
       if (!ok) erreurs.push(`${ou}.fumee : { acteur (avion du plan), debut, cadence, vie, point, montee, ecart, taille [début, fin] }`);
       else fumee = { acteur: f.acteur, debut: f.debut, cadence: f.cadence, vie: f.vie, point: [...f.point], montee: f.montee, ecart: f.ecart, taille: [...f.taille] };
     }
-    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
+    // Lot 14b (partie D) : événements de sang { t, type (touche | mort), acteur (touché), tireur } ; acteurs du plan.
+    const sang = (Array.isArray(p.sang) ? p.sang : []).map((e, j) => {
+      const o = `${ou}.sang[${j}]`;
+      const ok = estObjet(e) && fini(e.t) && e.t >= 0 && e.t <= d && SANGS.includes(e.type) && acteurs[e.acteur] && acteurs[e.tireur] && e.acteur !== e.tireur;
+      if (!ok) erreurs.push(`${o} : { t, type parmi ${SANGS.join(', ')}, acteur et tireur du plan }`);
+      return ok ? { t: e.t, type: e.type, acteur: e.acteur, tireur: e.tireur } : null;
+    }).filter(Boolean);
+    if (p.sang !== undefined && !Array.isArray(p.sang)) erreurs.push(`${ou}.sang : liste`);
+    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, sang, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
     debut += d;
     return plan;
   }).filter(Boolean);
@@ -427,7 +440,7 @@ function acteurA(def, id, cles, t, maxFigurants, reduit = false) {
   if (def.modele === 'avion-intact') out.manche = mode === 'coupe' ? v0('manche', 0) : lerp(v0('manche', 0), v1('manche', v0('manche', 0)), u);
   if (def.modele === 'perso' || def.modele === 'zombie') {
     const m = mouvementA(def, cles, t);
-    Object.assign(out, { geste: m.geste ?? null, depuis: m.depuis, cle: m.cle, precedent: m.precedent, fondu: m.fondu, calques: m.calques, visage: visageA(def, cles, t, reduit) });
+    Object.assign(out, { geste: m.geste ?? null, depuis: m.depuis, cle: m.cle, precedent: m.precedent, fondu: m.fondu, calques: m.calques, visage: visageA(def, cles, t, reduit), objet: v0('objet', null) ?? null });
     if (!m.geste) out.pose = m.pose;
   }
   return out;

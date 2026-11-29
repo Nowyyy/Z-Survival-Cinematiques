@@ -80,11 +80,10 @@
       "cine": "pilote"
     },
     "camarade": {
-      "modele": "perso",
+      "modele": "zombie",
       "variante": "epoque-C",
+      "type": "marcheur",
       "tenue": "boue",
-      "lampe": false,
-      "pistolet": false,
       "cine": "camarade",
       "visage": {
         "yeux": 1,
@@ -1024,37 +1023,50 @@
           0
         ]
       ],
-      "provisoire": [
-        "dev.cinematique.provisoire.extirper"
-      ],
+      "provisoire": [],
       "cameras": [
         {
           "t": 0,
           "position": [
-            1645,
-            1772,
-            26
+            1660,
+            1760,
+            40
           ],
           "cible": [
             1690,
-            1700,
-            10
+            1682,
+            16
           ],
-          "focale": 32
+          "focale": 24
+        },
+        {
+          "t": 2.6,
+          "position": [
+            1655,
+            1760,
+            34
+          ],
+          "cible": [
+            1690,
+            1694,
+            6
+          ],
+          "focale": 24,
+          "interpolation": "douce"
         },
         {
           "t": 7,
           "position": [
-            1638,
-            1766,
-            24
+            1640,
+            1762,
+            30
           ],
           "cible": [
-            1676,
-            1712,
-            8
+            1678,
+            1708,
+            6
           ],
-          "focale": 34,
+          "focale": 24,
           "interpolation": "douce"
         }
       ],
@@ -1063,31 +1075,64 @@
           {
             "t": 0,
             "position": [
-              1691,
-              1688,
-              0
+              1690,
+              1677,
+              22
             ],
-            "cap": 120,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.5
+            "cap": 90,
+            "geste": "sort-rebord"
           },
           {
-            "t": 3,
+            "t": 1,
+            "geste": "extirpe",
+            "fondu": 0.1
+          },
+          {
+            "t": 1.9,
             "position": [
-              1680,
-              1706,
+              1690,
+              1681,
+              18
+            ]
+          },
+          {
+            "t": 2.5,
+            "position": [
+              1691,
+              1690,
               0
+            ],
+            "interpolation": "douce"
+          },
+          {
+            "t": 2.8,
+            "pose": "terre",
+            "phase": 0,
+            "vitesse": 0.4,
+            "fondu": 0.2,
+            "calques": [
+              {
+                "geste": "sonne",
+                "poids": 1
+              }
             ]
           },
           {
             "t": 4.2,
+            "pose": "rampe",
+            "phase": 0,
+            "vitesse": 0.31,
+            "cap": 126.2,
+            "fondu": 0.3,
+            "calques": []
+          },
+          {
+            "t": 6.8,
             "position": [
               1672,
               1716,
               0
-            ],
-            "cap": 140
+            ]
           }
         ],
         "colt": [
@@ -1146,40 +1191,50 @@
           1
         ]
       ],
-      "provisoire": [
-        "dev.cinematique.provisoire.camarade-zombie",
-        "dev.cinematique.provisoire.membres",
-        "dev.cinematique.provisoire.lutte",
-        "dev.cinematique.provisoire.coup-pied"
-      ],
+      "provisoire": [],
       "cameras": [
         {
           "t": 0,
           "position": [
-            1640,
-            1770,
-            30
+            1752,
+            1740,
+            34
           ],
           "cible": [
-            1695,
             1698,
+            1690,
             14
           ],
-          "focale": 32
+          "focale": 26
         },
         {
           "t": 3.6,
           "position": [
-            1632,
-            1770,
+            1750,
+            1742,
+            30
+          ],
+          "cible": [
+            1688,
+            1702,
+            8
+          ],
+          "focale": 26,
+          "interpolation": "douce"
+        },
+        {
+          "t": 4.6,
+          "position": [
+            1740,
+            1748,
             28
           ],
           "cible": [
-            1686,
-            1708,
-            14
+            1676,
+            1712,
+            6
           ],
-          "focale": 34,
+          "focale": 26,
           "interpolation": "douce",
           "secousse": {
             "amplitude": 2,
@@ -1187,33 +1242,19 @@
           }
         },
         {
-          "t": 5.6,
-          "position": [
-            1628,
-            1768,
-            30
-          ],
-          "cible": [
-            1700,
-            1716,
-            14
-          ],
-          "focale": 34,
-          "interpolation": "douce"
-        },
-        {
           "t": 7,
           "position": [
-            1628,
-            1768,
-            30
+            1742,
+            1746,
+            28
           ],
           "cible": [
-            1705,
-            1716,
-            14
+            1690,
+            1706,
+            6
           ],
-          "focale": 34
+          "focale": 26,
+          "interpolation": "douce"
         }
       ],
       "acteurs": {
@@ -1225,10 +1266,25 @@
               1716,
               0
             ],
-            "cap": 330,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.4
+            "cap": 320,
+            "geste": "dos-appui",
+            "calques": [
+              {
+                "geste": "sonne",
+                "poids": 1
+              }
+            ]
+          },
+          {
+            "t": 5.0,
+            "geste": "lutte-sol-pilote",
+            "fondu": 0.15,
+            "calques": []
+          },
+          {
+            "t": 6.2,
+            "geste": "coup-pied",
+            "fondu": 0.1
           }
         ],
         "camarade": [
@@ -1236,77 +1292,103 @@
             "t": 0,
             "position": [
               1700,
-              1689,
-              0
+              1676,
+              22
             ],
-            "cap": 110,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.3,
+            "cap": 90,
+            "geste": "sort-rebord-casse",
             "visible": false
           },
           {
             "t": 1,
-            "visible": true
+            "visible": true,
+            "geste": "sortie-brisee",
+            "fondu": 0
           },
           {
-            "t": 2.2,
+            "t": 1.8,
             "position": [
-              1698,
               1700,
-              0
+              1682,
+              16
             ]
           },
           {
-            "t": 2.3,
-            "pose": "relevage",
-            "phase": 0
-          },
-          {
-            "t": 3.1,
-            "phase": 1
-          },
-          {
-            "t": 3.1,
-            "pose": "marche",
-            "phase": 0,
-            "vitesse": 0.8
-          },
-          {
-            "t": 3.7,
+            "t": 2.4,
             "position": [
-              1688,
-              1707,
+              1700,
+              1692,
               0
             ],
-            "cap": 200
+            "interpolation": "douce"
           },
           {
-            "t": 3.7,
-            "pose": "touche",
+            "t": 3.0,
+            "geste": "relevage-casse",
+            "fondu": 0.05
+          },
+          {
+            "t": 4.0,
+            "pose": "marcheLente",
             "phase": 0,
-            "vitesse": 2.2
+            "vitesse": 0.932,
+            "cap": 131.2,
+            "fondu": 0.2,
+            "calques": [
+              {
+                "geste": "membres-casses",
+                "poids": 1
+              }
+            ]
           },
           {
-            "t": 5.4,
+            "t": 4.6,
             "position": [
-              1682,
+              1686,
+              1708,
+              0
+            ],
+            "geste": "saut-zombie",
+            "fondu": 0.05,
+            "calques": []
+          },
+          {
+            "t": 4.8,
+            "position": [
+              1678,
               1712,
+              12
+            ],
+            "cap": 150
+          },
+          {
+            "t": 5.05,
+            "position": [
+              1670,
+              1717,
               0
             ],
-            "cap": 160
+            "geste": "lutte-sol-zombie",
+            "fondu": 0.08
           },
           {
-            "t": 5.5,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.3
+            "t": 6.45,
+            "geste": "projete",
+            "fondu": 0.05
           },
           {
-            "t": 6.2,
+            "t": 6.7,
             "position": [
-              1735,
-              1722,
+              1690,
+              1706,
+              16
+            ]
+          },
+          {
+            "t": 7,
+            "position": [
+              1712,
+              1694,
               0
             ]
           }
@@ -1389,68 +1471,66 @@
         ]
       ],
       "provisoire": [
-        "dev.cinematique.provisoire.ramper",
-        "dev.cinematique.provisoire.ramasser",
-        "dev.cinematique.provisoire.tir-sol"
+        "dev.cinematique.provisoire.eclair"
       ],
       "cameras": [
         {
           "t": 0,
           "position": [
-            1655,
-            1792,
-            36
+            1660,
+            1785,
+            40
           ],
           "cible": [
-            1640,
-            1728,
-            12
+            1645,
+            1726,
+            8
           ],
-          "focale": 30
+          "focale": 32
         },
         {
           "t": 2.4,
           "position": [
             1650,
-            1790,
+            1780,
             34
           ],
           "cible": [
-            1615,
-            1734,
-            14
+            1618,
+            1736,
+            6
           ],
-          "focale": 30,
+          "focale": 32,
           "interpolation": "douce"
         },
         {
           "t": 2.6,
           "position": [
-            1560,
-            1758,
-            44
+            1645,
+            1800,
+            34
           ],
           "cible": [
+            1652,
             1720,
-            1724,
-            26
+            16
           ],
-          "focale": 35,
+          "focale": 24,
           "interpolation": "coupe"
         },
         {
           "t": 6,
           "position": [
-            1566,
-            1760,
-            42
+            1648,
+            1800,
+            34
           ],
           "cible": [
-            1728,
-            1722,
-            18
+            1660,
+            1716,
+            10
           ],
-          "focale": 38,
+          "focale": 24,
           "interpolation": "douce"
         }
       ],
@@ -1463,101 +1543,113 @@
               1716,
               0
             ],
-            "cap": 204,
-            "pose": "terre",
+            "cap": 161.6,
+            "pose": "rampe",
             "phase": 0,
-            "vitesse": 0.6
+            "vitesse": 0.647
           },
           {
-            "t": 2.4,
+            "t": 2.2,
             "position": [
-              1612,
-              1736,
-              0
-            ]
-          },
-          {
-            "t": 2.5,
-            "visible": false
-          }
-        ],
-        "pilote-arme": [
-          {
-            "t": 0,
-            "position": [
-              1612,
-              1736,
+              1618,
+              1734,
               0
             ],
-            "cap": 354,
-            "pose": "relevage",
-            "phase": 0,
-            "visible": false
+            "geste": "ramasser",
+            "fondu": 0.15
           },
           {
-            "t": 2.5,
-            "visible": true,
-            "phase": 0
+            "t": 2.55,
+            "objet": "colt"
+          },
+          {
+            "t": 2.6,
+            "cap": 337.2,
+            "geste": "assis-sol-vise",
+            "fondu": 0,
+            "interpolation": "coupe"
           },
           {
             "t": 3.1,
-            "phase": 1
-          },
-          {
-            "t": 3.1,
-            "pose": "tir",
-            "phase": 0,
-            "vitesse": 3.3
+            "geste": "tir-sol",
+            "fondu": 0
           },
           {
             "t": 3.7,
-            "pose": "tir",
-            "phase": 0,
-            "vitesse": 3.3
+            "geste": "tir-sol",
+            "fondu": 0
           },
           {
             "t": 4.3,
-            "pose": "tir",
-            "phase": 0,
-            "vitesse": 3.3
-          },
-          {
-            "t": 4.8,
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.3
+            "geste": "tir-sol",
+            "fondu": 0
           }
         ],
         "camarade": [
           {
             "t": 0,
             "position": [
-              1735,
-              1722,
+              1712,
+              1694,
               0
             ],
-            "cap": 180,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.3
+            "cap": 156.9,
+            "geste": "dos-z"
           },
           {
-            "t": 1.4,
+            "t": 0.6,
+            "geste": "releve-dos-casse",
+            "fondu": 0.05
+          },
+          {
+            "t": 1.8,
+            "pose": "marcheLente",
+            "phase": 0,
+            "vitesse": 0.707,
+            "fondu": 0.2,
+            "calques": [
+              {
+                "geste": "membres-casses",
+                "poids": 1
+              }
+            ]
+          },
+          {
+            "t": 3.1,
+            "position": [
+              1680,
+              1708,
+              0
+            ]
+          },
+          {
+            "t": 3.15,
             "pose": "touche",
             "phase": 0,
-            "vitesse": 0.9
+            "vitesse": 2,
+            "fondu": 0.05
           },
           {
-            "t": 3.2,
+            "t": 3.65,
+            "pose": "attente",
+            "phase": 0,
+            "vitesse": 0.5,
+            "fondu": 0.1
+          },
+          {
+            "t": 3.75,
             "pose": "touche",
             "phase": 0,
-            "vitesse": 3
+            "vitesse": 2,
+            "fondu": 0.05
           },
           {
-            "t": 4.4,
-            "pose": "terre",
+            "t": 4.35,
+            "pose": "mortArriere",
             "phase": 0,
-            "vitesse": 0
+            "vitesse": 0.833,
+            "fondu": 0.05,
+            "calques": []
           }
         ],
         "colt": [
@@ -1571,7 +1663,7 @@
             "cap": 30
           },
           {
-            "t": 2.5,
+            "t": 2.55,
             "visible": false
           }
         ]
@@ -1639,6 +1731,26 @@
           "variante": 0,
           "gain": 0.9,
           "provisoire": true
+        }
+      ],
+      "sang": [
+        {
+          "t": 3.15,
+          "type": "touche",
+          "acteur": "camarade",
+          "tireur": "pilote"
+        },
+        {
+          "t": 3.75,
+          "type": "touche",
+          "acteur": "camarade",
+          "tireur": "pilote"
+        },
+        {
+          "t": 4.35,
+          "type": "mort",
+          "acteur": "camarade",
+          "tireur": "pilote"
         }
       ]
     },
@@ -1724,14 +1836,13 @@
           {
             "t": 0,
             "position": [
-              1735,
-              1722,
+              1680,
+              1708,
               0
             ],
-            "cap": 180,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0
+            "cap": 156.9,
+            "pose": "mortArriere",
+            "phase": 1
           }
         ],
         "silhouette-1": [
@@ -2297,14 +2408,13 @@
           {
             "t": 0,
             "position": [
-              1735,
-              1722,
+              1680,
+              1708,
               0
             ],
-            "cap": 180,
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0
+            "cap": 156.9,
+            "pose": "mortArriere",
+            "phase": 1
           }
         ]
       },

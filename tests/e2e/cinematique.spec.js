@@ -108,6 +108,39 @@ test('cockpit (lot 14b-C) : visages du menu, gros plan selon la taille de la tê
   expect(suivi.problemes).toEqual([]);
 });
 
+test('au sol (lot 14b-D) : Colt ramassé à la main, sang selon blood.js (taches et gouttes), aucun sang à ?sang=0', async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
+  const suivi = { externes: [], problemes: [] };
+  await ouvrir(page, baseURL, suivi);
+  const aller = (x) => page.evaluate((t) => window.__zsCine.aller(t), x);
+  const avant = await aller(42 + 2.4);
+  expect(avant.cine.objets.pilote).toBe(null);
+  expect(avant.acteurs).toContain('colt');
+  const arme = await aller(42 + 3.0);
+  expect(arme.cine.objets.pilote).toBe('colt');
+  expect(arme.acteurs).not.toContain('colt');
+  expect(arme.acteurs).not.toContain('pilote-arme');
+  expect(arme.cine.sang).toEqual({ particules: 0, taches: 0 });
+  const tir = await aller(42 + 4.6);
+  expect(tir.cine.sang.particules).toBeGreaterThan(0);
+  expect(tir.cine.sang.taches).toBeGreaterThan(0);
+  expect((await aller(42 + 4.6)).cine.sang).toEqual(tir.cine.sang);
+  // Plan 9 : les taches restent ; plans 6 et 7 : personnages de la cinématique sous les budgets.
+  expect((await aller(50)).cine.sang.taches).toBeGreaterThan(0);
+  for (const x of [29, 31, 37.5, 40, 41.6]) {
+    const s = await aller(x);
+    expect(s.render.calls, String(x)).toBeLessThanOrEqual(400);
+    expect(s.render.triangles, String(x)).toBeLessThanOrEqual(60_000);
+  }
+  expect(suivi.externes).toEqual([]);
+  expect(suivi.problemes).toEqual([]);
+  const sans = { externes: [], problemes: [] };
+  const p2 = await page.context().newPage();
+  await ouvrir(p2, baseURL, sans, '/cinematique.html?test=1&sang=0&t=46.6');
+  expect((await p2.evaluate(() => window.__zsCine.getState())).cine.sang).toEqual({ particules: 0, taches: 0 });
+  expect(sans.problemes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };

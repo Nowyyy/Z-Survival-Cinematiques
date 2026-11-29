@@ -17,6 +17,7 @@ import { creerCarte } from './carte.js';
 import { creerVol } from './vol.js';
 import { creerActeurs } from './acteurs.js';
 import { creerSons } from './sons.js';
+import { creerSang } from './sang.js';
 
 const search = pageSearch();
 const query = new URLSearchParams(search);
@@ -87,6 +88,8 @@ async function demarrer() {
   const vol = creerVol({ textures: carte.textures, lookup, timeline: tl, renderer });
   const acteurs = await creerActeurs({ timeline: tl, settings, palette, lookup, scenes: { vol: vol.scene, carte: carte.scene }, render: carte.render, reduit, donnees, maxFigurants, sang: levelOf(query.get('sang') ?? '1') !== '0' });
   const sons = creerSons({ timeline: tl, search });
+  // Sang (lot 14b, partie D) : selon blood.js de la copie, niveau ?sang= (levelOf ; 0 : aucun).
+  const sang = creerSang({ scene: carte.scene, timeline: tl, cfg: await json('data/game/blood.json'), level: levelOf(query.get('sang') ?? '1'), lookup });
   const grain = creerGrain(lookup, tl.graine);
   const camera = new THREE.PerspectiveCamera(40, 1, 2, 40000);
 
@@ -219,6 +222,7 @@ async function demarrer() {
       camera.updateProjectionMatrix();
     }
     const focus = acteurs.appliquer(e);
+    sang.appliquer(e);
     if (e.plan.decor === 'vol') vol.appliquer(e, camera);
     else carte.appliquer(e, dt, camera, focus);
     renderer.render(e.plan.decor === 'vol' ? vol.scene : carte.scene, camera);
@@ -277,7 +281,7 @@ async function demarrer() {
       acteurs: dernier ? dernier.acteurs.filter((a) => a.visible).map((a) => a.id) : [],
       noir: dernier?.noir ?? 0, feu: dernier?.feu ?? 0, epave: carte.stats().epave, fenetre: dernier ? { ...dernier.fenetre } : null, camera: dernier ? { ...dernier.camera } : null,
       sons: sons.etat(),
-      cine: { niveaux: { ...acteurs.mesure.niveaux }, peau: { ...acteurs.mesure.peau }, tetes: { ...acteurs.mesure.tetes }, mainManche: acteurs.mesure.mainManche, manche: acteurs.mesure.manche, fumee: vol.mesure.fumee, visage: donnees.choix },
+      cine: { niveaux: { ...acteurs.mesure.niveaux }, peau: { ...acteurs.mesure.peau }, tetes: { ...acteurs.mesure.tetes }, objets: { ...acteurs.mesure.objets }, mainManche: acteurs.mesure.mainManche, manche: acteurs.mesure.manche, fumee: vol.mesure.fumee, visage: donnees.choix, sang: { ...sang.mesure } },
     });
     window.__zsCine = {
       getState: etat,

@@ -10,7 +10,7 @@ import { MATIERES, atlasEpoque, couleursEpoque } from '../core/decor-epoque.js';
 import { avionIntact, poigneeManche } from '../core/cinematique/avion.js';
 import { etatA } from '../core/cinematique/timeline.js';
 import { choisirNiveaux, fractionTete } from '../core/cinematique/visages.js';
-import { poignet, poseActeur, resoudrePose } from '../core/cinematique/poses.js';
+import { mainsActives, poignet, poseActeur, resoudrePose } from '../core/cinematique/poses.js';
 import { chargerArmes } from '../game/armes-chargement.js';
 import { creerKitArmes } from '../armes/rendu.js';
 import { creerUsine } from './persos-cine.js';
@@ -131,14 +131,25 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
     let perso = null;
     let cine = null;
     if (def.modele === 'avion-intact') root = avion(def);
-    else if (def.modele === 'perso' && def.cine) {
+    else if ((def.modele === 'perso' || def.modele === 'zombie') && def.cine) {
       // Personnage de la cinématique : un exemplaire par niveau (gros plan, normal), dans un groupe qui porte la position.
       root = new THREE.Group();
       cine = {};
       for (const n of NIVEAUX) {
         const inst = usine.instance(def.cine, n === 'gros-plan' ? 'gros-plan' : niveauNormal, visage, { pistolet: def.pistolet === true });
+        inst.ctx.genre = def.modele === 'zombie' ? 'zombie' : 'player';
         inst.root.visible = false;
         root.add(inst.root);
+        // Objet tenu (lot 14b, partie D) : le Colt du kit des armes (pose « main »), accroché à l'os de la main, montré quand la timeline le dit.
+        const o = D.posesCine.objets?.colt;
+        if (def.cine === 'pilote' && kitArmes && o) {
+          const colt = kitArmes.mesh('m1911', 'a', 'main');
+          colt.position.set(...o.position);
+          colt.rotation.set(...o.rotation);
+          colt.visible = false;
+          inst.poseur.os.find((b) => b.name === o.os)?.add(colt);
+          inst.colt = colt;
+        }
         cine[n] = inst;
       }
     } else if (def.modele === 'perso' || def.modele === 'zombie') {
@@ -210,7 +221,7 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
     const q = inst.root.worldToLocal(v.clone());
     return [q.x, q.y, q.z];
   };
-  const mesure = { mainManche: null, niveaux: {}, peau: {}, manche: 0, tetes: {} };
+  const mesure = { mainManche: null, niveaux: {}, peau: {}, manche: 0, tetes: {}, objets: {} };
   const focus = { x: 0, y: 0, h: 0 };
   return {
     objets,
@@ -253,10 +264,12 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
       if (cines.length) {
         const niveaux = niveauxA(etat);
         mesure.niveaux = niveaux;
-        // Pilote d'abord : les mains du camarade vont à ses épaules.
-        cines.sort((x, y) => (x.o.def.cine === 'pilote' ? 0 : 1) - (y.o.def.cine === 'pilote' ? 0 : 1));
+        // Ordre : un personnage dont les mains vont aux épaules de l'autre est posé après lui ; sinon le pilote d'abord.
+        const versEpaules = (a) => Object.values(mainsActives(D.posesCine, a)).some((m) => m && /^epaule/.test(m.cible ?? ''));
+        cines.sort((x, y) => (versEpaules(x.a) ? 1 : 0) - (versEpaules(y.a) ? 1 : 0) || (x.o.def.cine === 'pilote' ? 0 : 1) - (y.o.def.cine === 'pilote' ? 0 : 1));
         for (const { o } of cines) (o.parent ?? o.root).updateMatrixWorld(true);
         let epaules = null;
+        const colt = objets.get('colt');
         mesure.mainManche = null;
         for (const { a, o } of cines) {
           const n = niveaux[a.id] ?? 'normal';
@@ -268,10 +281,16 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
             cibles.manche = local(inst, monde(av, poigneeManche(av.userData.echelle, mesure.manche)));
             cibles.gaz = local(inst, monde(av, av.userData.gaz));
           }
-          if (epaules && o.def.cine === 'camarade') {
+          if (epaules) {
             cibles.epauleG = local(inst, epaules.G);
             cibles.epauleD = local(inst, epaules.D);
           }
+          if (colt?.root.visible && o.def.cine === 'pilote') {
+            colt.root.updateMatrixWorld(true);
+            cibles.colt = local(inst, colt.root.localToWorld(new THREE.Vector3(0, 1.5, 0)));
+          }
+          for (const m of NIVEAUX) if (o.cine[m].colt) o.cine[m].colt.visible = a.objet === 'colt';
+          if (o.def.cine === 'pilote') mesure.objets[a.id] = a.objet ?? null;
           inst.ctx.cibles = cibles;
           const r = poseActeur(inst.ctx, a, { graine: tl.graine, reduit });
           inst.peau(r.peau);
@@ -280,9 +299,11 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
           mesure.peau[a.id] = r.peau;
           const t = inst.poseur.os.find((x) => x.name === 'head')?.localToWorld(new THREE.Vector3(0, 4.5, 0.5));
           if (t) mesure.tetes[a.id] = [Math.round(t.x * 10) / 10, Math.round(t.z * 10) / 10, Math.round(t.y * 10) / 10];
-          if (o.def.cine === 'pilote') {
+          {
             const os = (nom) => inst.poseur.os.find((b) => b.name === nom);
             epaules = { G: os('shoulderL').localToWorld(new THREE.Vector3(0, 1.5, 0)), D: os('shoulderR').localToWorld(new THREE.Vector3(0, 1.5, 0)) };
+          }
+          if (o.def.cine === 'pilote') {
             // Mesure : écart entre le poignet droit et sa cible au manche (unités), si la pose y met la main.
             const geste = a.geste ? resoudrePose(D.posesCine, D.posesCine.gestes?.[a.geste]?.cles?.[0]?.pose ?? a.geste) : null;
             const spec = geste?.mains?.R;

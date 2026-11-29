@@ -80,7 +80,9 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     const recettes = lire('data/game/persos-epoque.json').variantes;
     const existe = (slot, id) => recettes.some((v) => v.slot === slot && v.id === id) || recettes.some((v) => v.id === id);
     for (const id of ['pilote', 'pilote-vol', 'pilote-arme']) expect(tl.acteurs[id]).toMatchObject({ modele: 'perso', variante: 'epoque-A', tenue: 'standard', lampe: true });
-    for (const id of ['camarade', 'camarade-vol']) expect(tl.acteurs[id]).toMatchObject({ modele: 'perso', variante: 'epoque-C', tenue: 'boue' });
+    for (const id of ['camarade', 'camarade-vol']) expect(tl.acteurs[id]).toMatchObject({ variante: 'epoque-C', tenue: 'boue', cine: 'camarade' });
+    // Lot 14b (partie D) : au sol, le camarade est un zombie (recette de la cinématique sur l'emplacement du marcheur).
+    expect(tl.acteurs.camarade).toMatchObject({ modele: 'zombie', type: 'marcheur' });
     for (const [id, a] of Object.entries(tl.acteurs)) if (a.modele === 'perso' || a.modele === 'zombie') expect(existe(a.modele === 'zombie' ? a.type : 'joueur', a.variante), id).toBe(true);
   });
 
@@ -112,11 +114,22 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     for (const p of tl.plans.filter((q) => q.id !== 'p05-crash')) expect(etatA(tl, p.debut + p.duree / 2).epave, p.id).toBe(true);
   });
 
-  it('sorties de l\'épave (retours 1) : pilote et camarade restent au sol (aucun vol) aux plans 6 et 7', () => {
+  it('sorties de l\'épave (retours 1, puis lot 14b-D) : aucun vol ; le pilote part du rebord du cockpit et ne fait que descendre ; jamais plus haut que le rebord', () => {
     for (const i of [5, 6]) {
       const p = tl.plans[i];
-      for (let x = 0; x <= p.duree; x += 0.1) for (const a of etatA(tl, p.debut + x).acteurs) if (a.modele === 'perso') expect(a.position[2], `${p.id} ${a.id} ${x}`).toBe(0);
+      let avant = Infinity;
+      for (let x = 0; x <= p.duree; x += 0.1) {
+        for (const a of etatA(tl, p.debut + x).acteurs) {
+          if (!a.cine) continue;
+          expect(a.position[2], `${p.id} ${a.id} ${x}`).toBeLessThanOrEqual(22);
+          if (a.id === 'pilote' && i === 5) {
+            expect(a.position[2]).toBeLessThanOrEqual(avant + 1e-9);
+            avant = a.position[2];
+          }
+        }
+      }
     }
+    expect(etatA(tl, tl.plans[5].debut + 3).acteurs.find((a) => a.id === 'pilote').position[2]).toBe(0);
   });
 
   it('figurants (P12) : au plus 8 silhouettes en Élevé, 10 en Moyen et Faible au plan 9', () => {
@@ -175,20 +188,24 @@ describe('évaluation pure t → état', () => {
     expect(ids(3)).toEqual(['avion-vol', 'camarade-vol', 'pilote-vol']);
     expect(ids(30)).toEqual(['colt', 'pilote']);
     expect(ids(42 + 1)).toEqual(['camarade', 'colt', 'pilote']);
-    expect(ids(42 + 4)).toEqual(['camarade', 'pilote-arme']);
+    expect(ids(42 + 4)).toEqual(['camarade', 'pilote']); // lot 14b-D : le Colt est ramassé, plus de changement de personnage
+    expect(etatA(tl, 42 + 4).acteurs.find((a) => a.id === 'pilote').objet).toBe('colt');
     const p = etatA(tl, 58).acteurs.find((a) => a.id === 'pilote-arme');
     expect(p.pose).toBe('marche');
     expect(p.position[0]).toBeGreaterThan(1612);
   });
 
   it('phase continue : une vitesse fait avancer la phase sans saut aux clés qui ne la redonnent pas ; sans vitesse, interpolée', () => {
-    // Plan 6 : pilote à terre, vitesse 0,5 cycle par seconde, clés de position à 3 et 4,2 s sans phase (aucun saut).
-    const avance = [30, 31.5, 33].map((x) => etatA(tl, x).acteurs.find((a) => a.id === 'pilote').phase);
-    expect(avance[1] - avance[0]).toBeCloseTo(0.75, 5);
-    expect(avance[2] - avance[1]).toBeCloseTo(0.75, 5);
-    const relevage = etatA(tl, 42 + 2.8).acteurs.find((a) => a.id === 'pilote-arme');
-    expect(relevage.pose).toBe('relevage');
-    expect(relevage.phase).toBeCloseTo(0.5, 5);
+    // Plan 6 (lot 14b-D) : le pilote rampe à vitesse constante depuis 4,2 s, clé de position à 6,8 s sans phase (aucun saut).
+    const p6 = tl.plans[5];
+    const v = brut.plans[5].acteurs.pilote.find((k) => k.pose === 'rampe').vitesse;
+    const avance = [4.4, 5.4, 6.9].map((x) => etatA(tl, p6.debut + x).acteurs.find((a) => a.id === 'pilote').phase);
+    expect(avance[1] - avance[0]).toBeCloseTo(v, 5);
+    expect(avance[2] - avance[1]).toBeCloseTo(v * 1.5, 5);
+    // Plan 8 : chute du zombie touché (mortArriere) de la phase 0 à 1 en 1,2 s.
+    const mort = etatA(tl, 42 + 4.35 + 0.6).acteurs.find((a) => a.id === 'camarade');
+    expect(mort.pose).toBe('mortArriere');
+    expect(mort.phase).toBeCloseTo(0.5, 2);
   });
 
   it('mouvement réduit : aucune secousse ; un mouvement de caméra rapide devient une coupe franche', () => {

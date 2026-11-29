@@ -77,6 +77,11 @@ export function erreursGestes(poses, joints) {
       if (o.decalage !== undefined && !vec3(o.decalage)) erreurs.push(`pose ${nom} : décalage de la main ${c}`);
     }
   }
+  for (const [nom, def] of Object.entries(obj(p.objets))) {
+    if (nom.startsWith('_')) continue;
+    const o = obj(def);
+    if (!os.includes(o.os) || !vec3(o.position) || !vec3(o.rotation)) erreurs.push(`objet ${nom} : { os, position, rotation }`);
+  }
   for (const [nom, def] of Object.entries(obj(p.gestes))) {
     if (nom.startsWith('_')) continue;
     const g = obj(def);
@@ -149,7 +154,9 @@ export function poignet(ctx, pose, cote) {
 // Animation de la copie au genre de l'animation (même squelette pour les deux genres) ; « touché » : repos ou attente plus le recul additif.
 function poseCopie(ctx, anim, phase) {
   if (anim === 'neutre' || typeof anim !== 'string') return { angles: {}, offsets: {}, scales: {} };
-  const genre = PLAYER_ANIMS.includes(anim) ? 'player' : 'zombie';
+  // Genre de l'animation : celui du personnage (ctx.genre) s'il la connaît (marche : les deux genres), sinon l'autre.
+  const propre = ctx.genre === 'zombie' ? ZOMBIE_ANIMS : PLAYER_ANIMS;
+  const genre = propre.includes(anim) ? (ctx.genre === 'zombie' ? 'zombie' : 'player') : PLAYER_ANIMS.includes(anim) ? 'player' : 'zombie';
   const rig = { ...obj(ctx.rig), kind: genre };
   if (anim === 'touche') {
     const base = poseAt(rig, genre === 'player' ? 'repos' : 'attente', 0, {}, ctx.posesJeu);
@@ -257,5 +264,7 @@ export function poseActeur(ctx, acteur, { graine = 1, reduit = false } = {}) {
   }
   const v = obj(a.visage);
   const visage = poseVisage(ctx.posesCine, { expression: v.expression ?? 'neutre', paupieres: v.paupieres ?? 0, yeux: v.yeux ?? 0, zombie: ctx.zombie === true });
-  return { pose: fusionnerPoses(pose, visage), peau: v.peau === 'zombie' ? 'zombie' : 'humain' };
+  // Marteau de la réparation (os tool) caché sauf si la pose le montre, comme les animations du joueur de la copie.
+  const outil = Number.isFinite(pose.scales?.tool) ? {} : { scales: { tool: 0 } };
+  return { pose: fusionnerPoses(pose, outil, visage), peau: v.peau === 'zombie' ? 'zombie' : 'humain' };
 }

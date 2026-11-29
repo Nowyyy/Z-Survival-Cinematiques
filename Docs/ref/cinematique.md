@@ -865,3 +865,38 @@ Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes r
   - pas de lumière du feu ni de cockpit éclairé : lumières du plateau de vol inchangées ;
   - glissement des pieds sans objet dans ces plans (personnages assis).
 - **Tests** : `tests/unit/poses.test.js` (données, héritage et miroir, mains au manche et au bandage, déterminisme et bruit nul en mouvement réduit, fondu, calques, visage, timeline des plans 2 à 4, mouvement réduit des yeux, fumée, bascule de niveau) ; `tests/e2e/cinematique.spec.js` (niveaux des visages, main au manche, peau du camarade, manche, fumée, budgets, déterminisme).
+
+### 13.12 Partie D — au sol, plans 5 à 8 (réalisée)
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/sang.js` | Pur. Sang selon `js/core/blood.js` de la copie : événements de la timeline (`evenementsSang`), gerbes (`burst`), particules au pas fixe de 1/30 s (`stepParticles`), gouttes et flaques (`impactDecals`, `decalsAdd`), effacement (`decalAlpha`), mort à l'opposé du tireur (`mortSang` = `deathFor`). Même t → même sang (tout se recalcule depuis les événements). |
+| `js/cinematique-page/sang.js` | Rendu : particules (1 appel) et taches au sol (atlas `decalAtlas`, forme et opacité par instance, 1 appel), procédé de `blood-fx.js` sans son état. Niveau `?sang=0|reduit|1` (`levelOf`). |
+| `js/core/cinematique/timeline.js` | Clé `objet` (Colt tenu), champ de plan `sang` (`{ t, type: touche | mort, acteur, tireur }`), `cine` aussi pour un zombie ; animations des deux genres de la copie pour un personnage de la cinématique. |
+| `js/core/cinematique/poses.js` | Genre de l'animation de la copie selon le personnage ; objets tenus (`objets` de `poses.json`) validés ; marteau de la réparation caché par défaut (il paraissait dans les poses nouvelles, cockpit compris). |
+| `js/cinematique-page/acteurs.js` | Camarade zombie de la cinématique au sol ; ordre des personnages selon leurs cibles (celui dont les mains vont aux épaules de l'autre est posé après lui) ; cible du Colt couché ; Colt du kit des armes (pose « main ») accroché à l'os de la main droite. |
+| `data/cinematique/poses.json` | Poses et gestes du sol (ci-dessous), objet `colt` (main droite). |
+
+- **Plan 6** : le pilote, penché hors du cockpit par le côté de l'aile arrachée (rebord à 22 unités : l'épave est à 22 par mètre, P1), s'extirpe (1,8 s : penché, mains vers l'herbe, chute), tombe dans l'herbe, reste sonné (calque de respiration et de tête), puis rampe loin du feu (animation `rampe` de la copie, genre zombie). Flammes de l'épave (P4) inchangées.
+- **Plan 7** : le camarade sort de l'épave par le même rebord, aux membres cassés (coude gauche en hyperextension de 0,55 à 0,9 rad, hors de la plage `range` du jeu ; genou et cheville tordus ; tête cassée sur le côté ; jamais de démembrement), tombe à quatre pattes, se relève par à-coups (clés en coupe et bruit), boite vers le pilote (`marcheLente` de la copie et calque des membres cassés), saute sur lui ; lutte au sol (le zombie couché sur lui essaie de mordre, le pilote sur le dos le repousse aux épaules par cinématique inverse) ; coup de pied du pilote, le zombie est projeté sur le dos.
+- **Plan 8** : le pilote rampe jusqu'au **vrai Colt couché** (`coucher()` de la copie), tend la main (cinématique inverse vers le Colt), le ramasse : le Colt couché disparaît, celui de la main paraît (**plus de changement de personnage** : `pilote-arme` n'est plus dans ce plan) ; coupe ; assis par terre, appuyé sur la main gauche, il tire trois fois (3,1, 3,7 et 4,3 s : recul du poignet et du buste) ; le zombie se relève du dos, boite vers lui, est touché deux fois (`touche`) puis tombe en arrière (`mortArriere`, celle que donne `deathFor`) ; sang selon `blood.js`. Aux plans 9 et 10, le camarade reste mort où il est tombé ; les taches restent puis s'effacent (durée de `blood.json`).
+- **Glissement des pieds ≤ 15 %** : vitesse au sol de chaque marche (`marcheLente`) et reptation (`rampe`) calculée pour la foulée de la copie (`strides`) ; vérifié par `tests/unit/sol.test.js` (écart réel : moins de 1 %).
+- **Cadrages refaits** (plans 6 à 8) pour la nouvelle mise en place : plan 6 plus large ; plan 7 pris de l'est (le pilote ne masque plus le zombie) ; plan 8, après la coupe, de côté (le pilote à gauche, le zombie à droite).
+- **Durées** : inchangées (76,5 s).
+- **Mesures** (Chromium sans carte graphique, 667 × 375 ; maximum de 6 instants par plan) :
+
+  | Plan | Élevé : appels / triangles | Moyen : appels / triangles |
+  |---|---|---|
+  | 5 | 38 / 13 121 | 32 / 14 765 |
+  | 6 | 31 / 15 165 | 25 / 16 949 |
+  | 7 | 39 / 17 911 | 33 / 19 695 |
+  | 8 | 40 / 17 905 | 34 / 19 689 |
+  | 9 (le plus lourd) | 51 / 30 783 | 55 / 26 171 |
+
+  Le sang ajoute au plus 2 appels et 2 × (particules + taches) triangles.
+- **Limites affichées dans la page** : plan 8 : éclair et fumée des tirs absents (provisoire). Les limites « s'extirper », « membres cassés », « lutte », « coup de pied », « ramper », « ramasser », « tir au sol » et « camarade zombie » sont retirées.
+- **Limites connues** :
+  - les poses sont posées à la main (blocs), sans contact exact au sol : un genou ou une main peut flotter ou entrer de quelques unités dans l'herbe ;
+  - le Colt est petit à l'écran (taille du jeu) et l'éclair des tirs manque ;
+  - le retournement du pilote (ventre → assis) est caché par la coupe du plan 8 ;
+  - aux plans 9 à 12, le pilote reste `pilote-arme` (pistolet du kit) : à remplacer par le Colt en main à la partie E.
+- **Tests** : `tests/unit/sol.test.js` (poses et objet tenu, gestes des plans 6 à 8, Colt sans changement de personnage, mort selon `deathFor`, glissement des pieds, sang : événements, déterminisme, niveaux, taches qui restent puis s'effacent) ; `tests/e2e/cinematique.spec.js` (Colt en main, sang affiché puis gardé au plan 9, aucun sang à `?sang=0`, budgets).

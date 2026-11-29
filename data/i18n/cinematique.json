@@ -45,13 +45,6 @@
   "dev.cinematique.provisoire.moteur": "Son du moteur : vent (provisoire)",
   "dev.cinematique.provisoire.cockpit": "Intérieur du cockpit, manche et manette en blocs gris (provisoire)",
   "dev.cinematique.provisoire.sifflement": "Sifflement d'oreilles : son du menu (provisoire)",
-  "dev.cinematique.provisoire.extirper": "S'extirper de l'épave : pose « à terre » qui glisse, au sol, sans grimper (provisoire, animation au lot 14b)",
-  "dev.cinematique.provisoire.camarade-zombie": "Camarade zombie : recette de genre zombie et visage du menu, mais poses du joueur, sorti de sous l'épave (provisoire : animations à la partie D)",
-  "dev.cinematique.provisoire.membres": "Membres cassés : absents (provisoire)",
-  "dev.cinematique.provisoire.coup-pied": "Coup de pied : absent (provisoire)",
-  "dev.cinematique.provisoire.ramper": "Ramper : pose « à terre » qui glisse (provisoire)",
-  "dev.cinematique.provisoire.ramasser": "Ramasser le Colt : changement de personnage (provisoire)",
-  "dev.cinematique.provisoire.tir-sol": "Tir au sol : tir debout (provisoire)",
   "dev.cinematique.provisoire.echo": "Écho des tirs : absent (provisoire)",
   "dev.cinematique.provisoire.redresser": "Se redresser : chute jouée à l'envers (provisoire)",
   "dev.cinematique.provisoire.course": "Course : marche accélérée (provisoire)",
@@ -107,5 +100,5 @@
   "dev.planche.yeux": "Yeux du camarade : humain → zombie",
   "dev.planche.reduit": "Mouvement réduit : la rotation est coupée (angle au curseur) et la transition des yeux est une coupe franche.",
   "dev.planche.mesure.perso": "{nom} {variante}, {niveau} : {n} triangles",
-  "dev.cinematique.provisoire.lutte": "Lutte au sol : pose « touché » (provisoire, animation à la partie D)"
+  "dev.cinematique.provisoire.eclair": "Éclair et fumée des tirs : absents (provisoire)"
 }
