@@ -8,7 +8,7 @@ import { translate } from '../i18n.js';
 import { pageSearch } from '../menu/adresse.js';
 import { createTextureData } from '../core/texgen.js';
 import { PRESET_IDS, parseGraphics, settingsFor } from '../core/graphics.js';
-import { debutPlan, etatA, planPrecedent, planSuivant, sonsEntre, validerCatalogue, validerTimeline } from '../core/cinematique/timeline.js';
+import { debutPlan, etatA, planPrecedent, planSuivant, sonsActifsA, sonsEntre, validerCatalogue, validerTimeline } from '../core/cinematique/timeline.js';
 import { createTokenLookup, readPalette } from '../game/palette.js';
 import { levelOf } from '../core/blood.js';
 import { nomsMouvements } from '../core/cinematique/poses.js';
@@ -132,10 +132,15 @@ async function demarrer() {
     lecture.setAttribute('aria-pressed', String(on));
     if (!on) sons.arreter();
   }
+  // Lot 14c : sons longs en cours (moteur, feu, musique) repris à leur place quand la lecture démarre ou que la tête de lecture bouge en lecture.
+  const reprendre = () => {
+    for (const ev of sonsActifsA(tl, state.t)) sons.jouer(ev, ev.decalage);
+  };
   function allerA(x) {
     state.t = Math.min(tl.duree, Math.max(0, Number.isFinite(x) ? x : 0));
     tSon = state.t - 1e-6;
     sons.arreter();
+    if (state.lecture) reprendre();
     dessiner(0);
   }
   lecture.addEventListener('click', () => {
@@ -143,6 +148,7 @@ async function demarrer() {
     if (!state.lecture && state.t >= tl.duree) allerA(0);
     poserLecture(!state.lecture);
     tSon = state.t - 1e-6;
+    if (state.lecture) reprendre();
   });
   $('ctl-precedent').addEventListener('click', () => allerA(planPrecedent(tl, state.t)));
   $('ctl-suivant').addEventListener('click', () => allerA(planSuivant(tl, state.t)));

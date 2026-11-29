@@ -188,7 +188,7 @@
         ]
       ],
       "provisoire": [
-        "dev.cinematique.provisoire.moteur"
+        "dev.cinematique.provisoire.sons"
       ],
       "cameras": [
         {
@@ -292,10 +292,13 @@
       "sons": [
         {
           "t": 0,
-          "son": "ambiance-vent",
+          "son": "cine-moteur",
           "variante": 0,
-          "gain": 0.35,
-          "provisoire": true
+          "gain": 0.55,
+          "provisoire": true,
+          "source": "cine",
+          "duree": 20.5,
+          "fondu": 0.3
         }
       ]
     },
@@ -306,8 +309,7 @@
       "decor": "vol",
       "defilement": 1400,
       "provisoire": [
-        "dev.cinematique.provisoire.cockpit",
-        "dev.cinematique.provisoire.moteur"
+        "dev.cinematique.provisoire.cockpit"
       ],
       "cameras": [
         {
@@ -397,13 +399,6 @@
         ]
       },
       "sons": [
-        {
-          "t": 0,
-          "son": "ambiance-vent",
-          "variante": 0,
-          "gain": 0.3,
-          "provisoire": true
-        },
         {
           "t": 3.5,
           "son": "joueur-coeur",
@@ -600,13 +595,6 @@
       },
       "sons": [
         {
-          "t": 0,
-          "son": "ambiance-vent",
-          "variante": 0,
-          "gain": 0.2,
-          "provisoire": true
-        },
-        {
           "t": 3.2,
           "son": "zombie-grognement",
           "variante": 0,
@@ -622,8 +610,7 @@
       "decor": "vol",
       "defilement": 1600,
       "provisoire": [
-        "dev.cinematique.provisoire.cockpit",
-        "dev.cinematique.provisoire.moteur"
+        "dev.cinematique.provisoire.cockpit"
       ],
       "cameras": [
         {
@@ -821,11 +808,46 @@
           "provisoire": true
         },
         {
-          "t": 3.5,
-          "son": "ambiance-vent",
+          "t": 0.7,
+          "son": "cine-lutte",
           "variante": 0,
-          "gain": 0.6,
-          "provisoire": true
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 1.5,
+          "son": "cine-lutte",
+          "variante": 1,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 2.2,
+          "son": "cine-lutte",
+          "variante": 2,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 2.6,
+          "son": "cine-moteur-montee",
+          "variante": 0,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 3.5,
+          "son": "cine-pique",
+          "variante": 0,
+          "gain": 0.85,
+          "provisoire": true,
+          "source": "cine",
+          "duree": 3.5,
+          "fondu": 0.4
         }
       ],
       "fumee": {
@@ -968,19 +990,21 @@
       "sons": [
         {
           "t": 1.45,
-          "son": "ouv-explosion",
-          "variante": "A",
+          "son": "cine-crash",
+          "variante": 0,
           "gain": 1,
           "provisoire": true,
-          "source": "menu"
+          "source": "cine"
         },
         {
-          "t": 1.7,
-          "son": "ouv-souffle",
-          "variante": "A",
-          "gain": 0.7,
+          "t": 1.6,
+          "son": "cine-sifflement",
+          "variante": 0,
+          "gain": 0.5,
           "provisoire": true,
-          "source": "menu"
+          "source": "cine",
+          "duree": 6,
+          "fondu": 2
         }
       ]
     },
@@ -1143,8 +1167,10 @@
           "t": 0,
           "son": "ambiance-feu",
           "variante": 0,
-          "gain": 0.6,
-          "provisoire": true
+          "gain": 0.5,
+          "provisoire": true,
+          "duree": 27,
+          "fondu": 2
         },
         {
           "t": 1,
@@ -1448,6 +1474,30 @@
           "variante": 0,
           "gain": 0.7,
           "provisoire": true
+        },
+        {
+          "t": 5.1,
+          "son": "cine-lutte",
+          "variante": 0,
+          "gain": 0.75,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 5.6,
+          "son": "cine-lutte",
+          "variante": 1,
+          "gain": 0.75,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 6.1,
+          "son": "cine-lutte",
+          "variante": 2,
+          "gain": 0.75,
+          "provisoire": true,
+          "source": "cine"
         }
       ],
       "voiles": {
@@ -1742,6 +1792,30 @@
           "variante": 0,
           "gain": 0.9,
           "provisoire": true
+        },
+        {
+          "t": 3.15,
+          "son": "cine-echo-tir",
+          "variante": 0,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 3.75,
+          "son": "cine-echo-tir",
+          "variante": 1,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
+        },
+        {
+          "t": 4.35,
+          "son": "cine-echo-tir",
+          "variante": 2,
+          "gain": 0.7,
+          "provisoire": true,
+          "source": "cine"
         }
       ],
       "sang": [
@@ -1795,9 +1869,7 @@
           1
         ]
       ],
-      "provisoire": [
-        "dev.cinematique.provisoire.echo"
-      ],
+      "provisoire": [],
       "cameras": [
         {
           "t": 0,
@@ -2188,6 +2260,16 @@
         ]
       },
       "sons": [
+        {
+          "t": 0,
+          "son": "cine-musique",
+          "variante": 0,
+          "gain": 0.45,
+          "provisoire": true,
+          "source": "cine",
+          "duree": 28.5,
+          "fondu": 3
+        },
         {
           "t": 0,
           "son": "ambiance-lointains",

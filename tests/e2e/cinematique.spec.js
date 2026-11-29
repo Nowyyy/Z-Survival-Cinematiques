@@ -196,6 +196,20 @@ test('décor (lot 14b-F) : couchant qui s\'éteint, campagne, voiles de brume, l
   expect(suivi.problemes).toEqual([]);
 });
 
+test('sons (lot 14c) : rien avant le geste ; après « Lecture », le moteur (son long de la cinématique) reprend à sa place', async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  const suivi = { externes: [], problemes: [] };
+  await ouvrir(page, baseURL, suivi, '/cinematique.html?test=1&gfx=faible&t=3');
+  await page.waitForFunction(() => window.__zsCine.getState().sons.pret === true, null, { timeout: 60_000 });
+  expect((await page.evaluate(() => window.__zsCine.getState())).sons.journal).toEqual([]);
+  await page.click('#ctl-lecture');
+  await page.waitForTimeout(600);
+  const j = (await page.evaluate(() => window.__zsCine.getState())).sons.journal;
+  expect(j.find((e) => e.son === 'cine-moteur')).toMatchObject({ joue: true });
+  await page.click('#ctl-lecture');
+  expect(suivi.problemes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };

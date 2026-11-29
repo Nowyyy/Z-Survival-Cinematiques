@@ -1,5 +1,6 @@
 // Lot 14a — Sons provisoires de la cinématique : recettes de data/game/sounds.json (synth.js, synth2.js par sound-loader.js) et, pour le crash, sons
-// du menu (data/menu/sons.json, js/menu/sons/synthese.js ; P10), tous marqués provisoires dans la timeline. Seuls les sons utilisés par la timeline
+// du menu (data/menu/sons.json, js/menu/sons/synthese.js ; P10), tous marqués provisoires dans la timeline. Lot 14c : recettes propres
+// (data/cinematique/sons.json, source « cine »), sons longs (durée, boucle, fondu de fin) repris au bon endroit après un déplacement. Seuls les sons utilisés par la timeline
 // sont calculés, dès le chargement (échantillons seulement, comme l'écran de préparation du jeu) ; aucun son n'est joué avant le premier geste : le
 // contexte audio naît dans un geste (debloquer). Lecteur propre à la page (et non js/game/audio.js) : il s'arrête net quand on met en pause ou qu'on
 // déplace la tête de lecture. Recettes de l'atelier calculées d'habitude à la demande (preload 0) : une variante calculée ici.
@@ -19,6 +20,7 @@ export function creerSons({ timeline, search = '' }) {
   const pcm = new Map(); // `${source}:${id}` → { variante: { samples, sampleRate } }
   const tampons = new Map(); // `${source}:${id}:${variante}` → AudioBuffer
   const actifs = new Set();
+  const boucles = new Map(); // `${source}:${id}` → la recette boucle
   const journal = [];
   const noter = (e) => {
     journal.push(e);
@@ -34,7 +36,14 @@ export function creerSons({ timeline, search = '' }) {
     const utilises = sonsUtilises(timeline);
     const idsJeu = new Set(utilises.filter((s) => s.source === 'jeu').map((s) => s.son));
     const idsMenu = new Set(utilises.filter((s) => s.source === 'menu').map((s) => s.son));
-    const [jeu, menu] = await Promise.all([json('data/game/sounds.json'), idsMenu.size ? json('data/menu/sons.json') : null]);
+    const idsCine = new Set(utilises.filter((s) => s.source === 'cine').map((s) => s.son));
+    const [jeu, menu, cine] = await Promise.all([json('data/game/sounds.json'), idsMenu.size ? json('data/menu/sons.json') : null, idsCine.size ? json('data/cinematique/sons.json') : null]);
+    // Lot 14c : recettes propres à la cinématique, rendues par le moteur de la copie, en premier (moteur dès le premier plan).
+    if (cine) {
+      const recettesCine = (cine.sounds ?? []).filter((r) => idsCine.has(r.id));
+      for (const r of recettesCine) boucles.set(`cine:${r.id}`, r.loop === true);
+      await renderSounds(planSounds(recettesCine, null), { mode: parseSoundMode(search), onItem: (it) => ranger(`cine:${it.id}`, it.variant, { samples: it.samples, sampleRate: it.sampleRate }) });
+    }
     if (menu) {
       const { besoinJeu, rendreSon } = await import('../menu/sons/synthese.js');
       const variantes = new Map();
@@ -90,8 +99,9 @@ export function creerSons({ timeline, search = '' }) {
       }
       if (ctx.state === 'suspended') ctx.resume?.().catch(() => {});
     },
-    // Événement de sonsEntre : joué s'il est prêt (variante absente : la première), sinon noté comme manqué. Jamais de son en dur.
-    jouer(evt) {
+    // Événement de sonsEntre (ou de sonsActifsA, avec son décalage) : joué s'il est prêt (variante absente : la première), sinon noté comme
+    // manqué. Son long (duree) : en boucle si la recette boucle, arrêté à sa fin avec un fondu. Jamais de son en dur.
+    jouer(evt, decalage = 0) {
       const b = tampon(evt.source, evt.son, evt.variante);
       if (!ctx || ctx.state !== 'running' || !b) {
         noter({ son: evt.son, t: evt.t, joue: false, raison: !ctx ? 'geste' : !b ? (pret ? 'inconnu' : 'calcul') : 'contexte' });
@@ -105,7 +115,18 @@ export function creerSons({ timeline, search = '' }) {
       const entree = { source, gain };
       actifs.add(entree);
       source.onended = () => actifs.delete(entree);
-      source.start();
+      const boucle = boucles.get(`${evt.source}:${evt.son}`) === true && Number.isFinite(evt.duree);
+      source.loop = boucle;
+      const t0 = ctx.currentTime;
+      const d = Math.max(0, Number(decalage) || 0);
+      source.start(t0, boucle ? d % b.duration : Math.min(d, b.duration));
+      if (Number.isFinite(evt.duree)) {
+        const reste = Math.max(0.05, evt.duree - d);
+        const fondu = Math.min(reste, Math.max(0.03, Number(evt.fondu) || 0.03));
+        gain.gain.setValueAtTime(evt.gain, t0 + reste - fondu);
+        gain.gain.linearRampToValueAtTime(0, t0 + reste);
+        source.stop(t0 + reste + 0.02);
+      }
       noter({ son: evt.son, t: evt.t, joue: true });
       return true;
     },

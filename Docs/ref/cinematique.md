@@ -974,3 +974,23 @@ Branche `lot-14c`, partie de `lot-14b` (`5fe252b`) : les sons s'appuient sur les
 - **Sons** : `cine-moteur` (boucle : bourdon de V12, battement de l'hélice), `cine-moteur-montee`, `cine-pique` (sifflement qui monte, souffle), `cine-crash` (choc, métal, grondement, réverbération), `cine-sifflement` (acouphène après le crash, monde étouffé), `cine-echo-tir` (échos du tir sur le bâtiment, réverbération longue), `cine-lutte` (frottements et souffles, 3 variantes), `cine-musique` (boucle sombre de 10 s, à partir du plan 9).
 - Les sons du menu du crash (P10) sont remplacés par `cine-crash` ; le vent provisoire du moteur est remplacé par `cine-moteur`.
 - **Tests** : recettes valides et déterministes (pic sous le plafond, durée ≤ 10 s, boucles), chaque son `cine` de la timeline existe, `sonsActifsA` pur, aucun son avant le premier geste (e2e).
+
+### 14.3 Partie B — sons de la cinématique (réalisée)
+- **Fichiers** : `data/cinematique/sons.json` (8 recettes `cine-*`) ; `js/core/cinematique/timeline.js` (source `cine`, `duree`, `fondu`, `sonsActifsA`) ; `js/cinematique-page/sons.js` (recettes propres rendues en premier, boucle, décalage, fin en fondu) ; `js/cinematique-page/main.js` (sons longs repris à la lecture et après un déplacement de la tête de lecture en lecture).
+- **Placement** :
+
+  | Moment | Son |
+  |---|---|
+  | Plans 1 à 4 (jusqu'à la coupe extérieure, 20,5 s) | `cine-moteur` (boucle) |
+  | Plan 4 | `cine-lutte` ×3, `cine-moteur-montee` (manche en avant), `cine-pique` (3,5 s) |
+  | Plan 5 | `cine-crash` (remplace les sons du menu, P10), `cine-sifflement` (6 s, déborde sur le plan 6) |
+  | Plans 6 à 9 | `ambiance-feu` du jeu en une seule boucle de 27 s |
+  | Plan 7 | `cine-lutte` ×3 (lutte au sol) |
+  | Plan 8 | `cine-echo-tir` après chaque tir |
+  | Plans 9 à 12 | `cine-musique` (boucle sombre, 28,5 s, fondu de 3 s) |
+
+  Les autres sons (voix des zombies, pas, planches, tirs, cœur, annonce) restent ceux du jeu.
+- **Limites affichées** : « son du moteur : vent » et « écho des tirs absent » retirées ; une limite générale au plan 1 : sons de la cinématique et du jeu, provisoires.
+- **Calcul** : environ 0,6 s de plus au chargement (8 recettes, mesure sur cette machine).
+- **Tests** : `tests/unit/sons.test.js` (recettes valides, déterministes, sous le plafond, boucles ; placement ; `sonsActifsA` pur) ; e2e : aucun son avant le geste, moteur repris à sa place après « Lecture ».
+- **Limites connues** : recettes écrites sans écoute (aucun haut-parleur ici) : timbres et niveaux à juger par le propriétaire ; la musique est une boucle de 10 s (accord tenu), pas une composition.

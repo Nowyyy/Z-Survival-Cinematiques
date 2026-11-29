@@ -1,6 +1,6 @@
 # Z-Survival — Cinématiques
 
-Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), développées à part : pour l'instant, la **cinématique d'ouverture du niveau 1** (76,5 s, 12 plans), jouée en temps réel avec le moteur du jeu (Three.js 0.186.1). Lot 14b : visages du menu, poses et gestes propres (cockpit, sol, fuite, barricade), camarade zombie, sang selon `blood.js`, ciel, campagne, brume et feu. Encore **provisoire** : sons (lot 14c), intérieur du cockpit en blocs gris.
+Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), développées à part : pour l'instant, la **cinématique d'ouverture du niveau 1** (76,5 s, 12 plans), jouée en temps réel avec le moteur du jeu (Three.js 0.186.1). Lot 14b : visages du menu, poses et gestes propres (cockpit, sol, fuite, barricade), camarade zombie, sang selon `blood.js`, ciel, campagne, brume et feu. Lot 14c : sons propres (moteur, piqué, crash, acouphène, échos, lutte, musique). Encore **provisoire** : tous les sons (à écouter), intérieur du cockpit en blocs gris.
 
 ## Lancer
 - `npm ci` : installe les outils (lint, tests ; aucune dépendance d'exécution).
@@ -24,11 +24,11 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
 | Mettre à jour la copie | `node scripts/copie-jeu.mjs <chemin de Z-Survival> [commit]` (option `--ajouter a,b` pour de nouveaux fichiers). |
 | Pages | `cinematique.html`, `planche-visages.html`, `css/cinematique.css`, `js/cinematique-page/` |
 | Logique pure | `js/core/cinematique/` (timeline, P-51 intact, visages, personnages, poses et gestes, fumée) |
-| Données | `data/cinematique/` (catalogue `index.json`, timeline `niveau-1.json`, squelette étendu et prises `poses.json`, visages `visages.json`, personnages `persos.json`, choix `visages-choix.json`) |
+| Données | `data/cinematique/` (sons propres `sons.json`, catalogue `index.json`, timeline `niveau-1.json`, squelette étendu et prises `poses.json`, visages `visages.json`, personnages `persos.json`, choix `visages-choix.json`) |
 | Textes | `data/i18n/cinematique.json` |
 | Jetons de couleur | `css/cinematique-jetons.css` |
 | Fiche de référence | `Docs/ref/cinematique.md` (relevé, format, décisions, retours, mesure) |
-| Bilans | `Docs/lots/lot-14a.md`, `Docs/lots/lot-14b.md` |
+| Bilans | `Docs/lots/lot-14a.md`, `Docs/lots/lot-14b.md`, `Docs/lots/lot-14c.md` |
 
 ## Publication
 Le dépôt est privé : GitHub Pages y demande un abonnement, donc le workflow `pages.yml` est sauté. Une fois le dépôt public :

@@ -8,7 +8,7 @@ export const SCHEMA = 1;
 export const DECORS = Object.freeze(['vol', 'carte']);
 export const INTERPOLATIONS = Object.freeze(['coupe', 'lineaire', 'douce']);
 export const MODELES = Object.freeze(['perso', 'zombie', 'avion-intact', 'arme', 'bloc']);
-export const SOURCES_SONS = Object.freeze(['jeu', 'menu']);
+export const SOURCES_SONS = Object.freeze(['jeu', 'menu', 'cine']); // cine : recettes propres (data/cinematique/sons.json, lot 14c)
 export const DEBLOCAGES = Object.freeze(['toujours', 'monde', 'manche']);
 export const TYPES_ZOMBIES = Object.freeze(['marcheur', 'petit', 'voute', 'grand']);
 export const PLACES_AVION = Object.freeze(['pilote', 'arriere']);
@@ -226,7 +226,10 @@ export function validerTimeline(entree, { mouvements = null, variante = null } =
       if (typeof s?.son !== 'string' || !ID_SIMPLE.test(s.son)) erreurs.push(`${o} : son attendu`);
       const source = s?.source ?? 'jeu';
       if (!SOURCES_SONS.includes(source)) erreurs.push(`${o} : source parmi ${SOURCES_SONS.join(', ')}`);
-      return estObjet(s) ? { t: s.t, son: s.son, variante: s.variante ?? 0, gain: fini(s.gain) ? borne(s.gain, 0, 1) : 1, source, provisoire: s.provisoire === true } : null;
+      // Lot 14c : son long (duree en secondes, peut déborder sur les plans suivants ; en boucle si la recette boucle) et fin adoucie (fondu).
+      if ('duree' in (s ?? {}) && !(fini(s.duree) && s.duree > 0 && s.duree <= 120)) erreurs.push(`${o} : duree de 0 à 120 s`);
+      if ('fondu' in (s ?? {}) && !(fini(s.fondu) && s.fondu >= 0 && s.fondu <= 10)) erreurs.push(`${o} : fondu de 0 à 10 s`);
+      return estObjet(s) ? { t: s.t, son: s.son, variante: s.variante ?? 0, gain: fini(s.gain) ? borne(s.gain, 0, 1) : 1, source, provisoire: s.provisoire === true, ...(fini(s.duree) ? { duree: s.duree } : {}), ...(fini(s.fondu) ? { fondu: s.fondu } : {}) } : null;
     }).filter(Boolean);
     const courbe = (v, nom) => {
       if (v === undefined) return [];
@@ -508,6 +511,21 @@ export function sonsEntre(tl, t0, t1) {
     for (const s of p.sons) {
       const tg = p.debut + s.t;
       if (tg > t0 && tg <= t1) out.push({ ...s, t: tg, plan: p.id });
+    }
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+// Lot 14c : sons longs en cours au temps global t (début avant t, fin après) : [{ ...événement, t (début global), decalage (secondes écoulées) }].
+// Sert à reprendre la musique et le moteur après un déplacement de la tête de lecture ou une reprise de la lecture.
+export function sonsActifsA(tl, t) {
+  const out = [];
+  if (!fini(t)) return out;
+  for (const p of tl?.plans ?? []) {
+    for (const s of p.sons) {
+      if (!fini(s.duree)) continue;
+      const tg = p.debut + s.t;
+      if (tg < t && t < tg + s.duree) out.push({ ...s, t: tg, plan: p.id, decalage: t - tg });
     }
   }
   return out.sort((a, b) => a.t - b.t);

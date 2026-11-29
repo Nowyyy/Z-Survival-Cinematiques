@@ -141,17 +141,17 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     expect(silhouettes(tl.figurants.moyen)).toBe(10);
   });
 
-  it('sons provisoires (P10) : ids de data/game/sounds.json, ou du menu (ouv-explosion, ouv-souffle) pour le crash ; tous marqués provisoires ; aucun avant 0', () => {
+  it('sons provisoires (P10, puis lot 14c) : ids de data/game/sounds.json ou de data/cinematique/sons.json ; plus de son du menu ; tous marqués provisoires ; aucun avant 0', () => {
     const jeu = new Set(lire('data/game/sounds.json').sounds.map((s) => s.id));
-    const menu = new Set(lire('data/menu/sons.json').sons.map((s) => s.id));
-    for (const s of sonsUtilises(tl)) expect(s.source === 'menu' ? menu.has(s.son) : jeu.has(s.son), `${s.source}:${s.son}`).toBe(true);
-    expect(sonsUtilises(tl).filter((s) => s.source === 'menu').map((s) => s.son).sort()).toEqual(['ouv-explosion', 'ouv-souffle']);
+    const cine = new Set(lire('data/cinematique/sons.json').sounds.map((s) => s.id));
+    for (const s of sonsUtilises(tl)) expect(s.source === 'cine' ? cine.has(s.son) : jeu.has(s.son), `${s.source}:${s.son}`).toBe(true);
+    expect(sonsUtilises(tl).filter((s) => s.source === 'menu')).toEqual([]);
     const tous = sonsEntre(tl, -1, 80);
     expect(tous.length).toBeGreaterThan(20);
     expect(tous.every((s) => s.provisoire === true)).toBe(true);
     expect(tous.map((s) => s.t)).toEqual([...tous.map((s) => s.t)].sort((a, b) => a - b));
     expect(sonsEntre(tl, 0, 0)).toEqual([]);
-    expect(sonsEntre(tl, -1, 0).map((s) => s.son)).toEqual(['ambiance-vent']);
+    expect(sonsEntre(tl, -1, 0).map((s) => s.son)).toEqual(['cine-moteur']);
     // ]t0, t1] : découpe sans double ni oubli.
     const morceaux = [];
     for (let x = -1; x < 80; x += 0.37) morceaux.push(...sonsEntre(tl, x, Math.min(80, x + 0.37)));
