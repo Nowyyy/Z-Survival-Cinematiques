@@ -1,0 +1,3089 @@
+{
+ "_provisoire": "Lot 9e — Sons des armes en main (provisoires, jamais écoutés par l'agent qui les a écrits ; à choisir à l'oreille dans l'atelier des armes, atelier-armes.html, section « Sons »). Recettes de js/core/synth.js, même format que data/game/sounds.json, dérivées de la recette « tir » de la partie (claquement, coup sourd, corps, bande, réverbération) : accordées par arme (fusils plus graves et plus longs, avec la culasse ou la pompe manœuvrée après le coup ; automatiques courts et serrés ; MG42 très court). Deux variantes par arme : a (proche du tir de la partie) et b (plus sec : claquement plus aigu, réverbération plus courte, saturation plus forte). choix : variante jouée par arme (a ou b) ; le Colt garde le son « tir » de la partie (tampons existants inchangés). arme-recharge et arme-change : rechargement (chargeur sorti, chargeur remis) et changement d'arme (frottement, déclic). Seuls les sons choisis sont calculés pour la partie (derrière l'écran de préparation). Retour du propriétaire après le lot 9e : sons des étapes du rechargement et des manœuvres (arme-chargeur-sort, arme-chargeur-entre, arme-culasse, arme-glissiere, arme-cartouche, arme-verrou-ouvre, arme-verrou, arme-verrou-ching : le « ching » du Kar98k quand le verrou se ferme, arme-pompe, arme-ping : le clip du Garand éjecté, arme-couvercle, arme-tombe : la pièce lâchée touche le sol), nommés par data/game/armes-partie.json (recharge, manoeuvre, dernierTir), jamais écoutés par l'agent ; même écoute dans l'atelier des armes. Retours du propriétaire (partie I) : variantes a des tirs refaites pour que chaque arme sonne autrement (Kar98k sec et très réverbéré, Winchester large et grave, Thompson mat et court, Garand aigu et métallique, StG 44 serré, BAR lourd, MG42 très court et déchirant) ; culasse et pompe ôtées des tirs (elles ont leur son, joué à la manœuvre) ; verrou du Kar98k plus aigu (arme-verrou, arme-verrou-ouvre, arme-verrou-ferme), sans « ching » ; pompe sèche et forte ; « ping » du Garand plus proche du vrai, seulement au dernier tir. Partie J : arme-glissiere-tiree (Colt : glissière tirée et relâchée après un chargeur vide) ; arme-verrou un peu plus lent (calé sur le geste) ; arme-ping plus aigu, moins scintillant, plus métallique ; tir-stg44-a avec moins de basses. Partie K : arme-pompe plus mécanique (déclic, cliquetis métalliques pendant la course, chocs aux butées avec résonances inharmoniques, élévateur). Partie L : arme-pompe plus sèche et moins synthétique (chocs en bruit filtré, presque sans ton ni résonance, frottements courts). Partie M : arme-cartouche devient un petit tintement métallique (cartouches remises une à une : Kar98k, Winchester). Partie N : arme-cartouche métallique et froide (frottement aigu, choc sec, partiels serrés amortis en quelques millisecondes : plus de tenue de clochette).",
+ "choix": {
+  "kar98k": "a",
+  "winchester1897": "a",
+  "thompson": "a",
+  "garand": "a",
+  "stg44": "a",
+  "bar": "a",
+  "mg42": "a"
+ },
+ "recettes": [
+  {
+   "id": "tir-kar98k-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 1.0,
+   "variants": 2,
+   "seed": 301,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.025,
+     "attack": 0.0005,
+     "decay": 0.003,
+     "gain": 8,
+     "filter": {
+      "type": "highpass",
+      "freq": 3000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.01,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      170,
+      38
+     ],
+     "sweepTime": 0.18,
+     "start": 0,
+     "dur": 0.55,
+     "attack": 0.002,
+     "decay": 0.2,
+     "gain": 1.4
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.6,
+     "attack": 0.001,
+     "decay": 0.22,
+     "gain": 1.5,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       900,
+       150
+      ],
+      "sweep": 0.3,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.35,
+     "attack": 0.0006,
+     "decay": 0.08,
+     "gain": 1.0,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2400,
+       700
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 1.4,
+     "mix": 0.42,
+     "damping": 0.5
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-kar98k-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 1.0,
+   "variants": 2,
+   "seed": 106,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2860,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      150,
+      38
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.45,
+     "attack": 0.002,
+     "decay": 0.15,
+     "gain": 1.3
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.4,
+     "attack": 0.001,
+     "decay": 0.14,
+     "gain": 1.3,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       640,
+       200
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.3,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2530,
+       600
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.9,
+     "mix": 0.27,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-winchester1897-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 1.0,
+   "variants": 2,
+   "seed": 302,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0005,
+     "decay": 0.006,
+     "gain": 5,
+     "filter": {
+      "type": "highpass",
+      "freq": 1500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      110,
+      30
+     ],
+     "sweepTime": 0.25,
+     "start": 0,
+     "dur": 0.6,
+     "attack": 0.002,
+     "decay": 0.25,
+     "gain": 1.8
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.7,
+     "attack": 0.001,
+     "decay": 0.3,
+     "gain": 2.0,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       700,
+       120
+      ],
+      "sweep": 0.35,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.4,
+     "attack": 0.001,
+     "decay": 0.12,
+     "gain": 1.0,
+     "filter": {
+      "type": "lowpass",
+      "freq": 1600,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 1.2,
+     "mix": 0.4,
+     "damping": 0.6
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-winchester1897-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 1.0,
+   "variants": 2,
+   "seed": 116,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2210,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      120,
+      34
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.5,
+     "attack": 0.002,
+     "decay": 0.17,
+     "gain": 1.4
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.45,
+     "attack": 0.001,
+     "decay": 0.16,
+     "gain": 1.5,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       880,
+       220
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.3,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       1840,
+       500
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.8,
+     "mix": 0.27,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-thompson-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.35,
+   "variants": 2,
+   "seed": 303,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.015,
+     "attack": 0.0005,
+     "decay": 0.003,
+     "gain": 5,
+     "filter": {
+      "type": "bandpass",
+      "freq": 1800,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      140,
+      55
+     ],
+     "sweepTime": 0.06,
+     "start": 0,
+     "dur": 0.16,
+     "attack": 0.002,
+     "decay": 0.05,
+     "gain": 1.6
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.14,
+     "attack": 0.001,
+     "decay": 0.05,
+     "gain": 1.4,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       1200,
+       300
+      ],
+      "sweep": 0.1,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.5,
+     "mix": 0.25,
+     "damping": 0.6
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-thompson-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.45,
+   "variants": 2,
+   "seed": 126,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2600,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      210,
+      54
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.2,
+     "attack": 0.002,
+     "decay": 0.06,
+     "gain": 1.0
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.18,
+     "attack": 0.001,
+     "decay": 0.05,
+     "gain": 1.1,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       720,
+       300
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.18,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2990,
+       800
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.35,
+     "mix": 0.14,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-garand-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.95,
+   "variants": 2,
+   "seed": 304,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.02,
+     "attack": 0.0005,
+     "decay": 0.0025,
+     "gain": 8,
+     "filter": {
+      "type": "highpass",
+      "freq": 2600,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      190,
+      45
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.42,
+     "attack": 0.002,
+     "decay": 0.15,
+     "gain": 1.3
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.45,
+     "attack": 0.001,
+     "decay": 0.16,
+     "gain": 1.3,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       1100,
+       220
+      ],
+      "sweep": 0.22,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.25,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.2,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       3000,
+       900
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.05,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2100,
+       "gain": 0.25,
+       "decay": 0.008
+      },
+      {
+       "freq": 3300,
+       "gain": 0.15,
+       "decay": 0.005
+      }
+     ]
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 1.0,
+     "mix": 0.35,
+     "damping": 0.5
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-garand-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.95,
+   "variants": 2,
+   "seed": 136,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 3120,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      160,
+      41
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.42,
+     "attack": 0.002,
+     "decay": 0.14,
+     "gain": 1.3
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.38,
+     "attack": 0.001,
+     "decay": 0.13,
+     "gain": 1.3,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       680,
+       210
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.3,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2990,
+       700
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.85,
+     "mix": 0.25,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-stg44-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.4,
+   "variants": 2,
+   "seed": 305,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.018,
+     "attack": 0.0005,
+     "decay": 0.0025,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2400,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      280,
+      120
+     ],
+     "sweepTime": 0.05,
+     "start": 0,
+     "dur": 0.14,
+     "attack": 0.002,
+     "decay": 0.04,
+     "gain": 0.55
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.15,
+     "attack": 0.0006,
+     "decay": 0.04,
+     "gain": 1.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       3000,
+       1200
+      ],
+      "sweep": 0.1,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.12,
+     "attack": 0.001,
+     "decay": 0.035,
+     "gain": 0.35,
+     "filter": {
+      "type": "lowpass",
+      "freq": 1400,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.06,
+     "attack": 0.0005,
+     "decay": 0.012,
+     "gain": 0.6,
+     "filter": {
+      "type": "bandpass",
+      "freq": 1800,
+      "q": 1.0
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.6,
+     "mix": 0.28,
+     "damping": 0.55
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-stg44-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.45,
+   "variants": 2,
+   "seed": 146,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 3380,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      190,
+      48
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.2,
+     "attack": 0.002,
+     "decay": 0.06,
+     "gain": 1.0
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.18,
+     "attack": 0.001,
+     "decay": 0.05,
+     "gain": 1.0,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       760,
+       320
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.18,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       3450,
+       900
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.4,
+     "mix": 0.17,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-bar-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.5,
+   "variants": 2,
+   "seed": 306,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.02,
+     "attack": 0.0005,
+     "decay": 0.003,
+     "gain": 7.5,
+     "filter": {
+      "type": "highpass",
+      "freq": 2400,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      160,
+      45
+     ],
+     "sweepTime": 0.1,
+     "start": 0,
+     "dur": 0.3,
+     "attack": 0.002,
+     "decay": 0.1,
+     "gain": 1.6
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.3,
+     "attack": 0.001,
+     "decay": 0.1,
+     "gain": 1.6,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       900,
+       200
+      ],
+      "sweep": 0.15,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.2,
+     "attack": 0.0006,
+     "decay": 0.05,
+     "gain": 0.9,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2000,
+       700
+      ],
+      "sweep": 0.12,
+      "q": 0.8
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.8,
+     "mix": 0.32,
+     "damping": 0.5
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-bar-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.55,
+   "variants": 2,
+   "seed": 156,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2860,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      160,
+      42
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.26,
+     "attack": 0.002,
+     "decay": 0.08,
+     "gain": 1.3
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.24,
+     "attack": 0.001,
+     "decay": 0.07,
+     "gain": 1.3,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       680,
+       260
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.24,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2760,
+       700
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.5,
+     "mix": 0.2,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-mg42-a",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.25,
+   "variants": 2,
+   "seed": 307,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 8,
+     "filter": {
+      "type": "highpass",
+      "freq": 3200,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      240,
+      90
+     ],
+     "sweepTime": 0.035,
+     "start": 0,
+     "dur": 0.08,
+     "attack": 0.002,
+     "decay": 0.022,
+     "gain": 1.1
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.06,
+     "attack": 0.0004,
+     "decay": 0.015,
+     "gain": 1.0,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       3500,
+       1500
+      ],
+      "sweep": 0.05,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.07,
+     "attack": 0.001,
+     "decay": 0.02,
+     "gain": 0.8,
+     "filter": {
+      "type": "lowpass",
+      "freq": 1400,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.45,
+     "mix": 0.22,
+     "damping": 0.5
+    },
+    "saturation": 1.8,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "tir-mg42-b",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.3,
+   "variants": 2,
+   "seed": 166,
+   "loop": false,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.03,
+     "attack": 0.0002,
+     "decay": 0.003,
+     "gain": 7,
+     "filter": {
+      "type": "highpass",
+      "freq": 3640,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      230,
+      60
+     ],
+     "sweepTime": 0.14,
+     "start": 0,
+     "dur": 0.14,
+     "attack": 0.002,
+     "decay": 0.04,
+     "gain": 1.0
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.13,
+     "attack": 0.001,
+     "decay": 0.035,
+     "gain": 1.0,
+     "filter": {
+      "type": "lowpass",
+      "freq": [
+       800,
+       350
+      ],
+      "sweep": 0.2,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.13,
+     "attack": 0.0006,
+     "decay": 0.06,
+     "gain": 1.1,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       3680,
+       1000
+      ],
+      "sweep": 0.2,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "startJitter": 0.012,
+     "dur": 0.02,
+     "attack": 0.0004,
+     "decay": 0.004,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 3200,
+      "q": 3
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.012,
+     "attack": 0.0001,
+     "decay": 0.0015,
+     "gain": 6,
+     "filter": {
+      "type": "highpass",
+      "freq": 1200,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "reverb": {
+     "decay": 0.25,
+     "mix": 0.1,
+     "damping": 0.45
+    },
+    "saturation": 2.2,
+    "targetPeak": 0.9,
+    "fadeOut": 0.01,
+    "saturationOut": 1.6
+   }
+  },
+  {
+   "id": "arme-recharge",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.6,
+   "variants": 2,
+   "seed": 171,
+   "loop": false,
+   "gainDb": -8,
+   "layers": [
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.08,
+     "partials": [
+      {
+       "freq": 1100,
+       "gain": 0.5,
+       "decay": 0.012
+      },
+      {
+       "freq": 1700,
+       "gain": 0.35,
+       "decay": 0.009
+      },
+      {
+       "freq": 2600,
+       "gain": 0.15,
+       "decay": 0.006
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0.02,
+     "dur": 0.05,
+     "attack": 0.001,
+     "decay": 0.015,
+     "gain": 0.4,
+     "filter": {
+      "type": "lowpass",
+      "freq": 2000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      300,
+      120
+     ],
+     "sweepTime": 0.03,
+     "start": 0.32,
+     "startJitter": 0.02,
+     "dur": 0.06,
+     "attack": 0.001,
+     "decay": 0.02,
+     "gain": 0.6
+    },
+    {
+     "type": "ring",
+     "start": 0.32,
+     "startJitter": 0.02,
+     "dur": 0.08,
+     "partials": [
+      {
+       "freq": 900,
+       "gain": 0.55,
+       "decay": 0.014
+      },
+      {
+       "freq": 1500,
+       "gain": 0.35,
+       "decay": 0.01
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-change",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.45,
+   "variants": 2,
+   "seed": 181,
+   "loop": false,
+   "gainDb": -10,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.25,
+     "attack": 0.03,
+     "decay": 0.1,
+     "gain": 0.5,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       1800,
+       600
+      ],
+      "sweep": 0.25,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.3,
+     "startJitter": 0.02,
+     "dur": 0.06,
+     "partials": [
+      {
+       "freq": 1300,
+       "gain": 0.45,
+       "decay": 0.01
+      },
+      {
+       "freq": 2100,
+       "gain": 0.25,
+       "decay": 0.007
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.65,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-chargeur-sort",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.3,
+   "variants": 2,
+   "seed": 201,
+   "loop": false,
+   "gainDb": -9,
+   "layers": [
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2600,
+       "gain": 0.45,
+       "decay": 0.006
+      },
+      {
+       "freq": 3900,
+       "gain": 0.25,
+       "decay": 0.004
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0.03,
+     "dur": 0.12,
+     "attack": 0.01,
+     "decay": 0.05,
+     "gain": 0.45,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2200,
+       900
+      ],
+      "sweep": 0.1,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.13,
+     "startJitter": 0.01,
+     "dur": 0.05,
+     "partials": [
+      {
+       "freq": 700,
+       "gain": 0.3,
+       "decay": 0.012
+      },
+      {
+       "freq": 1150,
+       "gain": 0.2,
+       "decay": 0.009
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-chargeur-entre",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.3,
+   "variants": 2,
+   "seed": 202,
+   "loop": false,
+   "gainDb": -8,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.07,
+     "attack": 0.005,
+     "decay": 0.03,
+     "gain": 0.4,
+     "filter": {
+      "type": "bandpass",
+      "freq": 1400,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      260,
+      110
+     ],
+     "sweepTime": 0.035,
+     "start": 0.08,
+     "dur": 0.07,
+     "attack": 0.001,
+     "decay": 0.0245,
+     "gain": 0.8
+    },
+    {
+     "type": "ring",
+     "start": 0.08,
+     "startJitter": 0.01,
+     "dur": 0.07,
+     "partials": [
+      {
+       "freq": 1250,
+       "gain": 0.6,
+       "decay": 0.012
+      },
+      {
+       "freq": 2000,
+       "gain": 0.35,
+       "decay": 0.008
+      },
+      {
+       "freq": 3100,
+       "gain": 0.15,
+       "decay": 0.005
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-culasse",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.42,
+   "variants": 2,
+   "seed": 203,
+   "loop": false,
+   "gainDb": -8,
+   "layers": [
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 1700,
+       "gain": 0.45,
+       "decay": 0.007
+      },
+      {
+       "freq": 2700,
+       "gain": 0.25,
+       "decay": 0.005
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.01,
+     "dur": 0.1,
+     "attack": 0.01,
+     "decay": 0.04,
+     "gain": 0.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       1500,
+       3000
+      ],
+      "sweep": 0.1,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.17,
+     "startJitter": 0.015,
+     "dur": 0.08,
+     "partials": [
+      {
+       "freq": 1050,
+       "gain": 0.6,
+       "decay": 0.014
+      },
+      {
+       "freq": 1750,
+       "gain": 0.4,
+       "decay": 0.01
+      },
+      {
+       "freq": 2950,
+       "gain": 0.2,
+       "decay": 0.006
+      }
+     ]
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      320,
+      120
+     ],
+     "sweepTime": 0.03,
+     "start": 0.17,
+     "dur": 0.06,
+     "attack": 0.001,
+     "decay": 0.020999999999999998,
+     "gain": 0.7
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-glissiere",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.25,
+   "variants": 2,
+   "seed": 204,
+   "loop": false,
+   "gainDb": -8,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.015,
+     "attack": 0.0005,
+     "decay": 0.004,
+     "gain": 0.5,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.06,
+     "partials": [
+      {
+       "freq": 1900,
+       "gain": 0.6,
+       "decay": 0.01
+      },
+      {
+       "freq": 2900,
+       "gain": 0.35,
+       "decay": 0.007
+      },
+      {
+       "freq": 4300,
+       "gain": 0.15,
+       "decay": 0.004
+      }
+     ]
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      380,
+      140
+     ],
+     "sweepTime": 0.025,
+     "start": 0,
+     "dur": 0.05,
+     "attack": 0.001,
+     "decay": 0.017499999999999998,
+     "gain": 0.8
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-cartouche",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.1,
+   "variants": 2,
+   "seed": 320,
+   "loop": false,
+   "gainDb": -6,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.018,
+     "attack": 0.002,
+     "decay": 0.006,
+     "gain": 0.25,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       5200,
+       6800
+      ],
+      "sweep": 0.018,
+      "q": 2.5
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.02,
+     "dur": 0.004,
+     "attack": 0.0003,
+     "decay": 0.0007,
+     "gain": 1.0,
+     "filter": {
+      "type": "highpass",
+      "freq": 4200,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.02,
+     "dur": 0.012,
+     "attack": 0.0003,
+     "decay": 0.003,
+     "gain": 0.55,
+     "filter": {
+      "type": "bandpass",
+      "freq": 5600,
+      "q": 3.5
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.02,
+     "dur": 0.03,
+     "partials": [
+      {
+       "freq": 3170,
+       "gain": 0.18,
+       "decay": 0.006
+      },
+      {
+       "freq": 4410,
+       "gain": 0.22,
+       "decay": 0.005
+      },
+      {
+       "freq": 5820,
+       "gain": 0.2,
+       "decay": 0.004
+      },
+      {
+       "freq": 7390,
+       "gain": 0.14,
+       "decay": 0.003
+      },
+      {
+       "freq": 8940,
+       "gain": 0.1,
+       "decay": 0.0025
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.034,
+     "dur": 0.003,
+     "attack": 0.0003,
+     "decay": 0.0006,
+     "gain": 0.35,
+     "filter": {
+      "type": "highpass",
+      "freq": 5000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.034,
+     "dur": 0.015,
+     "partials": [
+      {
+       "freq": 4900,
+       "gain": 0.1,
+       "decay": 0.003
+      },
+      {
+       "freq": 6600,
+       "gain": 0.07,
+       "decay": 0.0025
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.8,
+    "fadeOut": 0.006
+   }
+  },
+  {
+   "id": "arme-verrou-ouvre",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.25,
+   "variants": 2,
+   "seed": 312,
+   "loop": false,
+   "gainDb": -4,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.006,
+     "attack": 0.0005,
+     "decay": 0.0012,
+     "gain": 1.2,
+     "filter": {
+      "type": "highpass",
+      "freq": 3500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.03,
+     "partials": [
+      {
+       "freq": 4200,
+       "gain": 0.5,
+       "decay": 0.004
+      },
+      {
+       "freq": 6100,
+       "gain": 0.3,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.04,
+     "dur": 0.08,
+     "attack": 0.01,
+     "decay": 0.03,
+     "gain": 0.45,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       4000,
+       6500
+      ],
+      "sweep": 0.08,
+      "q": 1.5
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.12,
+     "startJitter": 0.006,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2800,
+       "gain": 0.6,
+       "decay": 0.006
+      },
+      {
+       "freq": 4400,
+       "gain": 0.4,
+       "decay": 0.004
+      },
+      {
+       "freq": 6900,
+       "gain": 0.2,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.12,
+     "dur": 0.008,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 1.0,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      400,
+      200
+     ],
+     "sweepTime": 0.02,
+     "start": 0.12,
+     "dur": 0.04,
+     "attack": 0.002,
+     "decay": 0.012,
+     "gain": 0.3
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.85,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-verrou",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.62,
+   "variants": 2,
+   "seed": 311,
+   "loop": false,
+   "gainDb": -4,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.006,
+     "attack": 0.0005,
+     "decay": 0.0012,
+     "gain": 1.2,
+     "filter": {
+      "type": "highpass",
+      "freq": 3500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.03,
+     "partials": [
+      {
+       "freq": 4200,
+       "gain": 0.5,
+       "decay": 0.004
+      },
+      {
+       "freq": 6100,
+       "gain": 0.3,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.04,
+     "dur": 0.12,
+     "attack": 0.01,
+     "decay": 0.03,
+     "gain": 0.45,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       4000,
+       6500
+      ],
+      "sweep": 0.12,
+      "q": 1.5
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.16,
+     "startJitter": 0.006,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2800,
+       "gain": 0.6,
+       "decay": 0.006
+      },
+      {
+       "freq": 4400,
+       "gain": 0.4,
+       "decay": 0.004
+      },
+      {
+       "freq": 6900,
+       "gain": 0.2,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.16,
+     "dur": 0.008,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 1.0,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      400,
+      200
+     ],
+     "sweepTime": 0.02,
+     "start": 0.16,
+     "dur": 0.04,
+     "attack": 0.002,
+     "decay": 0.012,
+     "gain": 0.3
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.3,
+     "dur": 0.10000000000000003,
+     "attack": 0.01,
+     "decay": 0.03,
+     "gain": 0.4,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       6500,
+       4000
+      ],
+      "sweep": 0.10000000000000003,
+      "q": 1.5
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.4,
+     "startJitter": 0.006,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2500,
+       "gain": 0.55,
+       "decay": 0.007
+      },
+      {
+       "freq": 3900,
+       "gain": 0.35,
+       "decay": 0.005
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.4,
+     "dur": 0.008,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.5,
+     "dur": 0.03,
+     "partials": [
+      {
+       "freq": 3800,
+       "gain": 0.55,
+       "decay": 0.004
+      },
+      {
+       "freq": 5600,
+       "gain": 0.35,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.5,
+     "dur": 0.005,
+     "attack": 0.0005,
+     "decay": 0.001,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 4000,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.85,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-pompe",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.32,
+   "variants": 2,
+   "seed": 318,
+   "loop": false,
+   "gainDb": 0,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.005,
+     "attack": 0.0005,
+     "decay": 0.001,
+     "gain": 0.6,
+     "filter": {
+      "type": "highpass",
+      "freq": 3500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0.006,
+     "dur": 0.05,
+     "attack": 0.008,
+     "decay": 0.02,
+     "gain": 0.28,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       1600,
+       2600
+      ],
+      "sweep": 0.05,
+      "q": 0.9
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "dur": 0.012,
+     "attack": 0.0005,
+     "decay": 0.0025,
+     "gain": 1.3,
+     "filter": {
+      "type": "bandpass",
+      "freq": 2200,
+      "q": 1.1
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.06,
+     "dur": 0.004,
+     "attack": 0.0005,
+     "decay": 0.0007,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 4500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0.06,
+     "dur": 0.03,
+     "attack": 0.0005,
+     "decay": 0.007,
+     "gain": 0.5,
+     "filter": {
+      "type": "lowpass",
+      "freq": 700,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      170,
+      90
+     ],
+     "sweepTime": 0.015,
+     "start": 0.06,
+     "dur": 0.03,
+     "attack": 0.0008,
+     "decay": 0.008,
+     "gain": 0.35
+    },
+    {
+     "type": "ring",
+     "start": 0.06,
+     "dur": 0.02,
+     "partials": [
+      {
+       "freq": 1980.0,
+       "gain": 0.08,
+       "decay": 0.004
+      },
+      {
+       "freq": 3520.0,
+       "gain": 0.05,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.075,
+     "dur": 0.004,
+     "attack": 0.0005,
+     "decay": 0.0008,
+     "gain": 0.35,
+     "filter": {
+      "type": "highpass",
+      "freq": 5000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0.15,
+     "dur": 0.05,
+     "attack": 0.008,
+     "decay": 0.02,
+     "gain": 0.26,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2600,
+       1700
+      ],
+      "sweep": 0.05,
+      "q": 0.9
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.21,
+     "dur": 0.012,
+     "attack": 0.0005,
+     "decay": 0.0025,
+     "gain": 1.4949999999999999,
+     "filter": {
+      "type": "bandpass",
+      "freq": 2400,
+      "q": 1.1
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.21,
+     "dur": 0.004,
+     "attack": 0.0005,
+     "decay": 0.0007,
+     "gain": 1.035,
+     "filter": {
+      "type": "highpass",
+      "freq": 4500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0.21,
+     "dur": 0.03,
+     "attack": 0.0005,
+     "decay": 0.007,
+     "gain": 0.575,
+     "filter": {
+      "type": "lowpass",
+      "freq": 700,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      170,
+      90
+     ],
+     "sweepTime": 0.015,
+     "start": 0.21,
+     "dur": 0.03,
+     "attack": 0.0008,
+     "decay": 0.008,
+     "gain": 0.40249999999999997
+    },
+    {
+     "type": "ring",
+     "start": 0.21,
+     "dur": 0.02,
+     "partials": [
+      {
+       "freq": 2160.0,
+       "gain": 0.092,
+       "decay": 0.004
+      },
+      {
+       "freq": 3840.0,
+       "gain": 0.057499999999999996,
+       "decay": 0.003
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0.6,
+    "targetPeak": 0.9,
+    "fadeOut": 0.008
+   }
+  },
+  {
+   "id": "arme-ping",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.5,
+   "variants": 2,
+   "seed": 315,
+   "loop": false,
+   "gainDb": -2,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.004,
+     "attack": 0.0005,
+     "decay": 0.0008,
+     "gain": 1.6,
+     "filter": {
+      "type": "highpass",
+      "freq": 4500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.001,
+     "dur": 0.45,
+     "partials": [
+      {
+       "freq": 4650,
+       "gain": 0.75,
+       "decay": 0.1
+      },
+      {
+       "freq": 7330,
+       "gain": 0.4,
+       "decay": 0.06
+      },
+      {
+       "freq": 2900,
+       "gain": 0.18,
+       "decay": 0.05
+      },
+      {
+       "freq": 11200,
+       "gain": 0.08,
+       "decay": 0.025
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.001,
+     "dur": 0.08,
+     "attack": 0.0005,
+     "decay": 0.03,
+     "gain": 0.35,
+     "filter": {
+      "type": "bandpass",
+      "freq": 4650,
+      "q": 6
+     }
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.85,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-couvercle",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.3,
+   "variants": 2,
+   "seed": 211,
+   "loop": false,
+   "gainDb": -8,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.06,
+     "attack": 0.004,
+     "decay": 0.025,
+     "gain": 0.35,
+     "filter": {
+      "type": "bandpass",
+      "freq": 1000,
+      "q": 0.8
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.02,
+     "dur": 0.06,
+     "partials": [
+      {
+       "freq": 850,
+       "gain": 0.45,
+       "decay": 0.014
+      },
+      {
+       "freq": 1400,
+       "gain": 0.3,
+       "decay": 0.01
+      }
+     ]
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      220,
+      100
+     ],
+     "sweepTime": 0.03,
+     "start": 0.02,
+     "dur": 0.06,
+     "attack": 0.001,
+     "decay": 0.020999999999999998,
+     "gain": 0.6
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-tombe",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 22050,
+   "duration": 0.4,
+   "variants": 2,
+   "seed": 212,
+   "loop": false,
+   "gainDb": -10,
+   "layers": [
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      180,
+      90
+     ],
+     "sweepTime": 0.03,
+     "start": 0,
+     "dur": 0.06,
+     "attack": 0.001,
+     "decay": 0.020999999999999998,
+     "gain": 0.6
+    },
+    {
+     "type": "ring",
+     "start": 0,
+     "dur": 0.1,
+     "partials": [
+      {
+       "freq": 620,
+       "gain": 0.35,
+       "decay": 0.02
+      },
+      {
+       "freq": 1050,
+       "gain": 0.25,
+       "decay": 0.015
+      },
+      {
+       "freq": 1800,
+       "gain": 0.12,
+       "decay": 0.01
+      }
+     ]
+    },
+    {
+     "type": "ring",
+     "start": 0.08,
+     "startJitter": 0.02,
+     "dur": 0.07,
+     "partials": [
+      {
+       "freq": 700,
+       "gain": 0.2,
+       "decay": 0.015
+      },
+      {
+       "freq": 1200,
+       "gain": 0.12,
+       "decay": 0.01
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.7,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-verrou-ferme",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.3,
+   "variants": 2,
+   "seed": 313,
+   "loop": false,
+   "gainDb": -4,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.08,
+     "attack": 0.01,
+     "decay": 0.03,
+     "gain": 0.4,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       6500,
+       4000
+      ],
+      "sweep": 0.08,
+      "q": 1.5
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.08,
+     "startJitter": 0.006,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2500,
+       "gain": 0.55,
+       "decay": 0.007
+      },
+      {
+       "freq": 3900,
+       "gain": 0.35,
+       "decay": 0.005
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.08,
+     "dur": 0.008,
+     "attack": 0.0005,
+     "decay": 0.0015,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.16,
+     "dur": 0.03,
+     "partials": [
+      {
+       "freq": 3800,
+       "gain": 0.55,
+       "decay": 0.004
+      },
+      {
+       "freq": 5600,
+       "gain": 0.35,
+       "decay": 0.003
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.16,
+     "dur": 0.005,
+     "attack": 0.0005,
+     "decay": 0.001,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 4000,
+      "q": 0.7
+     }
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.85,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-glissiere-tiree",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.32,
+   "variants": 2,
+   "seed": 316,
+   "loop": false,
+   "gainDb": -5,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.12,
+     "attack": 0.01,
+     "decay": 0.04,
+     "gain": 0.4,
+     "filter": {
+      "type": "bandpass",
+      "freq": [
+       2500,
+       4500
+      ],
+      "sweep": 0.12,
+      "q": 1.2
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.12,
+     "dur": 0.04,
+     "partials": [
+      {
+       "freq": 2300,
+       "gain": 0.45,
+       "decay": 0.006
+      },
+      {
+       "freq": 3600,
+       "gain": 0.3,
+       "decay": 0.004
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.12,
+     "dur": 0.006,
+     "attack": 0.0005,
+     "decay": 0.0012,
+     "gain": 0.7,
+     "filter": {
+      "type": "highpass",
+      "freq": 2500,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.17,
+     "dur": 0.06,
+     "partials": [
+      {
+       "freq": 1900,
+       "gain": 0.6,
+       "decay": 0.01
+      },
+      {
+       "freq": 2900,
+       "gain": 0.4,
+       "decay": 0.007
+      },
+      {
+       "freq": 4300,
+       "gain": 0.2,
+       "decay": 0.004
+      }
+     ]
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.17,
+     "dur": 0.012,
+     "attack": 0.0005,
+     "decay": 0.002,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 2000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      380,
+      140
+     ],
+     "sweepTime": 0.02,
+     "start": 0.17,
+     "dur": 0.05,
+     "attack": 0.002,
+     "decay": 0.015,
+     "gain": 0.8
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.85,
+    "fadeOut": 0.01
+   }
+  },
+  {
+   "id": "arme-achat",
+   "category": "tir",
+   "set": "essentiel",
+   "sampleRate": 44100,
+   "duration": 0.7,
+   "variants": 1,
+   "seed": 909,
+   "loop": false,
+   "gainDb": -3,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0,
+     "dur": 0.14,
+     "attack": 0.002,
+     "decay": 0.05,
+     "gain": 1.3,
+     "filter": {
+      "type": "lowpass",
+      "freq": 260,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "osc",
+     "wave": "sine",
+     "freq": [
+      150,
+      70
+     ],
+     "sweepTime": 0.1,
+     "start": 0,
+     "dur": 0.16,
+     "attack": 0.002,
+     "decay": 0.06,
+     "gain": 0.7
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.012,
+     "dur": 0.012,
+     "attack": 0.0005,
+     "decay": 0.003,
+     "gain": 0.9,
+     "filter": {
+      "type": "highpass",
+      "freq": 3000,
+      "q": 0.7
+     }
+    },
+    {
+     "type": "ring",
+     "start": 0.1,
+     "dur": 0.4,
+     "partials": [
+      {
+       "freq": 2093,
+       "gain": 0.5,
+       "decay": 0.16
+      },
+      {
+       "freq": 3136,
+       "gain": 0.3,
+       "decay": 0.1
+      },
+      {
+       "freq": 4186,
+       "gain": 0.12,
+       "decay": 0.05
+      }
+     ]
+    },
+    {
+     "type": "ring",
+     "start": 0.19,
+     "dur": 0.45,
+     "partials": [
+      {
+       "freq": 2637,
+       "gain": 0.55,
+       "decay": 0.2
+      },
+      {
+       "freq": 3951,
+       "gain": 0.3,
+       "decay": 0.12
+      },
+      {
+       "freq": 5274,
+       "gain": 0.1,
+       "decay": 0.05
+      }
+     ]
+    }
+   ],
+   "post": {
+    "saturation": 0,
+    "targetPeak": 0.8,
+    "fadeOut": 0.02
+   }
+  }
+ ]
+}

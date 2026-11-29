@@ -1,0 +1,22 @@
+{
+  "name": "z-survival-cinematiques",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cinématiques de Z-Survival, développées à part avec une copie figée du moteur du jeu.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "serve": "node scripts/serve.mjs",
+    "copie-jeu": "node scripts/copie-jeu.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.13.0",
+    "globals": "17.13.0",
+    "vitest": "5.0.5"
+  }
+}

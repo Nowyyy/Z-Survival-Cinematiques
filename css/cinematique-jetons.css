@@ -1,0 +1,10 @@
+/* Jetons de couleur propres aux cinématiques (seul fichier de couleurs hors de la copie figée de css/tokens.css, qui n'est jamais modifiée) :
+   ciel du crépuscule du plateau de vol, campagne, blocs gris des pièces provisoires. Lus par js/game/palette.js (createTokenLookup). Provisoires. */
+:root {
+  --game-ciel-haut: #1c2642;        /* haut du ciel au crépuscule (bleu nuit) */
+  --game-ciel-horizon: #a8694a;     /* horizon au soleil couchant (cuivre) ; aussi couleur de la brume du plateau de vol */
+  --game-ciel-bas: #2e2c33;         /* sous l'horizon (campagne lointaine dans la brume) */
+  --game-ciel-soleil: #f0b48a;      /* lumière basse du soleil couchant */
+  --game-campagne: #9aa08a;         /* teinte de l'herbe vue d'avion (multipliée par la texture d'herbe) */
+  --game-provisoire: #8c8c8c;       /* blocs gris des pièces provisoires (sièges, tableau de bord, bandage) */
+}

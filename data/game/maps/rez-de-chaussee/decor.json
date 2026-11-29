@@ -1,0 +1,806 @@
+{
+  "_provisoire": "Décor extérieur généré par npm run carte (même schéma que data/game/decor.json) : sol, points d'apparition (2 par fenêtre, à 450 et 650 du mur) et nombres d'objets provisoires ; graine fixe. Ne jamais éditer à la main : changer plan.json ou params.json puis relancer la commande.",
+  "seed": 30211,
+  "approachWidth": 160,
+  "ground": [
+    { "id": "trottoir-sud", "kind": "trottoir", "x": 0, "y": 2680, "w": 4040, "h": 90 },
+    { "id": "route-sud", "kind": "route", "x": 0, "y": 2770, "w": 4040, "h": 160 },
+    { "id": "sentier-F1", "kind": "sentier", "x": 1125, "y": 580, "w": 100, "h": 300 },
+    { "id": "sentier-F2", "kind": "sentier", "x": 1510, "y": 1385, "w": 300, "h": 100 },
+    { "id": "sentier-F3", "kind": "sentier", "x": 725, "y": 1640, "w": 300, "h": 100 },
+    { "id": "sentier-F4", "kind": "sentier", "x": 2380, "y": 1620, "w": 100, "h": 300 }
+  ],
+  "spawnPoints": [
+    { "id": "F1-a", "fenetre": "F1", "window": "F1", "x": 1175, "y": 450 },
+    { "id": "F1-b", "fenetre": "F1", "window": "F1", "x": 1175, "y": 250 },
+    { "id": "F2-a", "fenetre": "F2", "window": "F2", "x": 1940, "y": 1435 },
+    { "id": "F2-b", "fenetre": "F2", "window": "F2", "x": 2140, "y": 1435 },
+    { "id": "F3-a", "fenetre": "F3", "window": "F3", "x": 595, "y": 1690 },
+    { "id": "F3-b", "fenetre": "F3", "window": "F3", "x": 395, "y": 1690 },
+    { "id": "F4-a", "fenetre": "F4", "window": "F4", "x": 2430, "y": 1490 },
+    { "id": "F4-b", "fenetre": "F4", "window": "F4", "x": 2430, "y": 1290 },
+    { "id": "F5-a", "fenetre": "F5", "window": "F5", "x": 2975, "y": 3010 },
+    { "id": "F5-b", "fenetre": "F5", "window": "F5", "x": 2975, "y": 3210 },
+    { "id": "F6-a", "fenetre": "F6", "window": "F6", "x": 2355, "y": 3010 },
+    { "id": "F6-b", "fenetre": "F6", "window": "F6", "x": 2355, "y": 3210 },
+    { "id": "F8-a", "fenetre": "F8", "window": "F8", "x": 1605, "y": 3010 },
+    { "id": "F8-b", "fenetre": "F8", "window": "F8", "x": 1605, "y": 3210 }
+  ],
+  "scatter": {
+    "voitures": { "count": 4, "long": 92, "court": 46, "hauteur": 55 },
+    "arbres": { "count": 24, "tronc": 32, "hauteur": 50, "couronne": 46 },
+    "buissons": { "count": 18, "rayonMin": 12, "rayonMax": 22, "hauteur": 18 },
+    "lampadaires": { "count": 6, "hauteur": 90 },
+    "barrieres": { "count": 4, "long": 120, "epaisseur": 8, "hauteur": 26 },
+    "espaceSolides": 80,
+    "distanceSalle": 160,
+    "distanceApparition": 70
+  },
+  "wrecks": {
+    "burningCar": { "id": "voiture-en-flammes", "x": 3299, "y": 2397, "w": 92, "h": 46, "hauteur": 55 },
+    "helicopter": {
+      "id": "helicoptere",
+      "x": 1650,
+      "y": 1705,
+      "heading": 150,
+      "corner": { "x": 1490, "y": 1840 },
+      "edge": 40,
+      "rects": [
+        { "id": "helicoptere-1", "x": 1559, "y": 1651, "w": 146, "h": 108 },
+        { "id": "helicoptere-2", "x": 1671, "y": 1638, "w": 72, "h": 51 },
+        { "id": "helicoptere-3", "x": 1738, "y": 1606, "w": 73, "h": 30 }
+      ],
+      "visual": { "x": 1559, "y": 1606, "w": 252, "h": 184 },
+      "height": 63,
+      "triangles": 310,
+      "crater": { "rx": 170, "ry": 120 },
+      "trail": { "length": 380, "width": 60 },
+      "scars": [
+        { "x": 1488, "y": 1549, "w": 357, "h": 288 },
+        { "x": 1733, "y": 1563, "w": 123, "h": 117 },
+        { "x": 1815, "y": 1522, "w": 119, "h": 111 },
+        { "x": 1901, "y": 1483, "w": 111, "h": 96 },
+        { "x": 1988, "y": 1440, "w": 103, "h": 83 }
+      ],
+      "scarTriangles": 287,
+      "smoke": true
+    }
+  },
+  "epoque": {
+    "couleurs": {
+      "olive": { "jeton": "--game-tree", "vers": "--game-paint-3", "part": 0.35 },
+      "feldgrau": { "jeton": "--game-wall", "vers": "--game-wreck-hull", "part": 0.25 },
+      "avion": { "jeton": "--game-tree", "vers": "--game-wreck-hull", "part": 0.45 },
+      "jerrycan": { "jeton": "--game-tree", "vers": "--game-paint-3", "part": 0.2 },
+      "toile": { "jeton": "--game-wreck-hull", "vers": "--game-tree", "part": 0.45 },
+      "pneu": { "jeton": "--game-boot", "vers": "--game-asphalt", "part": 0.6 },
+      "acier": { "jeton": "--game-metal", "vers": "--game-wall", "part": 0.35 },
+      "rouille": { "jeton": "--game-rust", "vers": "--game-wall", "part": 0.35 },
+      "bois": { "jeton": "--game-wood-dark", "vers": "--game-bark", "part": 0.5 },
+      "verre": { "jeton": "--game-wreck-glass", "vers": "--game-glass", "part": 0.25 },
+      "soie": { "jeton": "--game-wreck-metal", "vers": "--game-fog", "part": 0.35 },
+      "brule": { "jeton": "--game-car-burnt", "vers": "--game-car-soot", "part": 0.3 },
+      "suie": { "jeton": "--game-car-soot", "vers": "--game-boot", "part": 0.2 },
+      "cratere-brule": { "jeton": "--game-crater-burnt", "part": 0 },
+      "cratere-terre": { "jeton": "--game-crater-earth", "vers": "--game-soil", "part": 0.3 },
+      "bois-caisse": { "jeton": "--game-tree", "vers": "--game-paint-3", "part": 0.3 },
+      "pochoir": { "jeton": "--game-line", "vers": "--game-wreck-metal", "part": 0.2 },
+      "panneau-bois": { "jeton": "--game-wood", "vers": "--game-wood-dark", "part": 0.35 },
+      "panneau-texte": { "jeton": "--game-wreck-metal", "vers": "--game-player", "part": 0.4 },
+      "etoile-fond": { "jeton": "--game-paint-2", "vers": "--game-void", "part": 0.35 },
+      "etoile": { "jeton": "--game-wreck-metal", "vers": "--game-player", "part": 0.5 }
+    },
+    "objets": [
+      {
+        "id": "vehicule-1",
+        "type": "vehicule",
+        "variante": "melange",
+        "spec": { "id": "vehicule-1", "x": 1013, "y": 2820, "L": 92, "l": 46, "rang": 0 },
+        "remplace": "voiture-1",
+        "hauteur": 37,
+        "emprise": { "x": 967, "y": 2797, "w": 92, "h": 46 },
+        "collision": true,
+        "sol": false,
+        "triangles": 188,
+        "rects": [
+          { "id": "vehicule-1-caisse", "x": 967, "y": 2797, "w": 92, "h": 46, "hauteur": 37, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "vehicule-2",
+        "type": "vehicule",
+        "variante": "melange",
+        "spec": { "id": "vehicule-2", "x": 747, "y": 2839, "L": 92, "l": 46, "rang": 1 },
+        "remplace": "voiture-2",
+        "hauteur": 37,
+        "emprise": { "x": 701, "y": 2816, "w": 92, "h": 46 },
+        "collision": true,
+        "sol": false,
+        "triangles": 196,
+        "rects": [
+          { "id": "vehicule-2-caisse", "x": 701, "y": 2816, "w": 92, "h": 46, "hauteur": 37, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "vehicule-3",
+        "type": "vehicule",
+        "variante": "melange",
+        "spec": { "id": "vehicule-3", "x": 376, "y": 2874, "L": 92, "l": 46, "rang": 2 },
+        "remplace": "voiture-3",
+        "hauteur": 37,
+        "emprise": { "x": 330, "y": 2851, "w": 92, "h": 46 },
+        "collision": true,
+        "sol": false,
+        "triangles": 188,
+        "rects": [
+          { "id": "vehicule-3-caisse", "x": 330, "y": 2851, "w": 92, "h": 46, "hauteur": 37, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "vehicule-4",
+        "type": "vehicule",
+        "variante": "melange",
+        "spec": { "id": "vehicule-4", "x": 1919, "y": 2837, "L": 92, "l": 46, "rang": 3 },
+        "remplace": "voiture-4",
+        "hauteur": 37,
+        "emprise": { "x": 1873, "y": 2814, "w": 92, "h": 46 },
+        "collision": true,
+        "sol": false,
+        "triangles": 196,
+        "rects": [
+          { "id": "vehicule-4-caisse", "x": 1873, "y": 2814, "w": 92, "h": 46, "hauteur": 37, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "vehicule-en-flammes",
+        "type": "vehiculeFeu",
+        "variante": "jeep",
+        "spec": { "id": "vehicule-en-flammes", "x": 3345, "y": 2420 },
+        "remplace": "voiture-en-flammes",
+        "flammes": true,
+        "hauteur": 28,
+        "emprise": { "x": 3302, "y": 2397, "w": 86, "h": 46 },
+        "collision": true,
+        "sol": false,
+        "triangles": 152,
+        "rects": [
+          { "id": "vehicule-en-flammes-caisse", "x": 3302, "y": 2397, "w": 86, "h": 46, "hauteur": 28, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "avion",
+        "type": "avion",
+        "variante": "p51",
+        "spec": { "id": "avion", "x": 1690, "y": 1665, "cap": 165 },
+        "remplace": "helicoptere",
+        "fumee": true,
+        "cratere": { "rx": 170, "ry": 120 },
+        "trainee": { "longueur": 380, "largeur": 60 },
+        "hauteur": 59,
+        "emprise": { "x": 1583, "y": 1546, "w": 212, "h": 252 },
+        "collision": true,
+        "sol": false,
+        "triangles": 260,
+        "rects": [
+          { "id": "avion-fuselage", "x": 1583, "y": 1648, "w": 143, "h": 50, "hauteur": 44, "tirs": "arretes" },
+          { "id": "avion-aile", "x": 1636, "y": 1546, "w": 68, "h": 158, "hauteur": 10, "tirs": "passent" },
+          { "id": "avion-queue", "x": 1704, "y": 1595, "w": 91, "h": 93, "hauteur": 59, "tirs": "arretes" },
+          { "id": "avion-debris", "x": 1704, "y": 1697, "w": 84, "h": 101, "hauteur": 8, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "parachute",
+        "type": "parachute",
+        "variante": "deploye",
+        "spec": { "id": "parachute", "x": 1850, "y": 1200, "cap": 0 },
+        "hauteur": 85,
+        "emprise": { "x": 1805, "y": 1156, "w": 102, "h": 97 },
+        "collision": false,
+        "sol": false,
+        "triangles": 128,
+        "rects": []
+      },
+      {
+        "id": "camion",
+        "type": "camion",
+        "variante": "dodge",
+        "spec": { "id": "camion", "x": 3800, "y": 2850, "cap": 180 },
+        "hauteur": 53,
+        "emprise": { "x": 3740, "y": 2822, "w": 120, "h": 56 },
+        "collision": true,
+        "sol": false,
+        "triangles": 178,
+        "rects": [
+          { "id": "camion-caisse", "x": 3740, "y": 2822, "w": 120, "h": 56, "hauteur": 53, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "herissons-route",
+        "type": "herissons",
+        "variante": "rangee",
+        "spec": { "id": "herissons-route", "x": 3330, "y": 2830, "cap": 0 },
+        "hauteur": 40,
+        "emprise": { "x": 3249, "y": 2809, "w": 162, "h": 47 },
+        "collision": true,
+        "sol": false,
+        "triangles": 126,
+        "rects": [
+          { "id": "herissons-route-herisson", "x": 3249, "y": 2809, "w": 162, "h": 47, "hauteur": 40, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "barbeles-route",
+        "type": "barbeles",
+        "variante": "rouleaux",
+        "spec": { "id": "barbeles-route", "x": 3570, "y": 2880, "cap": 0 },
+        "hauteur": 29,
+        "emprise": { "x": 3510, "y": 2863, "w": 123, "h": 34 },
+        "collision": true,
+        "sol": false,
+        "triangles": 246,
+        "rects": [
+          { "id": "barbeles-route-barbeles", "x": 3510, "y": 2863, "w": 123, "h": 34, "hauteur": 29, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "panneau-route",
+        "type": "panneau",
+        "variante": "deux",
+        "spec": { "id": "panneau-route", "x": 3480, "y": 2745, "cap": 0 },
+        "hauteur": 56,
+        "emprise": { "x": 3447, "y": 2743, "w": 66, "h": 15 },
+        "collision": true,
+        "sol": false,
+        "triangles": 34,
+        "rects": [
+          { "id": "panneau-route-panneau", "x": 3447, "y": 2743, "w": 66, "h": 15, "hauteur": 56, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "jerrycans-camion",
+        "type": "jerrycans",
+        "variante": "pile",
+        "spec": { "id": "jerrycans-camion", "x": 3720, "y": 2905, "cap": 90 },
+        "hauteur": 30,
+        "emprise": { "x": 3712, "y": 2891, "w": 13, "h": 28 },
+        "collision": true,
+        "sol": false,
+        "triangles": 114,
+        "rects": [
+          { "id": "jerrycans-camion-bidons", "x": 3712, "y": 2891, "w": 13, "h": 28, "hauteur": 30, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "caisses-camion",
+        "type": "caisses",
+        "variante": "pile",
+        "spec": { "id": "caisses-camion", "x": 3935, "y": 2925, "cap": 0 },
+        "hauteur": 20,
+        "emprise": { "x": 3921, "y": 2910, "w": 32, "h": 30 },
+        "collision": true,
+        "sol": false,
+        "triangles": 32,
+        "rects": [
+          { "id": "caisses-camion-caisses", "x": 3921, "y": 2910, "w": 32, "h": 30, "hauteur": 20, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "artillerie",
+        "type": "artillerie",
+        "variante": "projecteur",
+        "spec": { "id": "artillerie", "x": 3050, "y": 1000, "cap": 210 },
+        "hauteur": 60,
+        "emprise": { "x": 2993, "y": 960, "w": 103, "h": 80 },
+        "collision": true,
+        "sol": false,
+        "triangles": 184,
+        "rects": [
+          { "id": "artillerie-piece", "x": 2993, "y": 960, "w": 103, "h": 80, "hauteur": 60, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "caisses-artillerie",
+        "type": "caisses",
+        "variante": "pile",
+        "spec": { "id": "caisses-artillerie", "x": 3170, "y": 1080, "cap": 20 },
+        "hauteur": 20,
+        "emprise": { "x": 3151, "y": 1061, "w": 38, "h": 38 },
+        "collision": true,
+        "sol": false,
+        "triangles": 32,
+        "rects": [
+          { "id": "caisses-artillerie-caisses", "x": 3151, "y": 1061, "w": 38, "h": 38, "hauteur": 20, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "barbeles-nord",
+        "type": "barbeles",
+        "variante": "rouleaux",
+        "spec": { "id": "barbeles-nord", "x": 700, "y": 760, "cap": 0 },
+        "hauteur": 29,
+        "emprise": { "x": 640, "y": 743, "w": 123, "h": 34 },
+        "collision": true,
+        "sol": false,
+        "triangles": 246,
+        "rects": [
+          { "id": "barbeles-nord-barbeles", "x": 640, "y": 743, "w": 123, "h": 34, "hauteur": 29, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "trou-1",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-1", "x": 1700, "y": 380, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 1646, "y": 318, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "trou-2",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-2", "x": 2950, "y": 330, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 2896, "y": 268, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "trou-3",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-3", "x": 3650, "y": 1150, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 3596, "y": 1088, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "trou-4",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-4", "x": 480, "y": 1150, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 426, "y": 1088, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "trou-5",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-5", "x": 3600, "y": 3220, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 3546, "y": 3158, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "trou-6",
+        "type": "trouObus",
+        "variante": "moyen",
+        "spec": { "id": "trou-6", "x": 650, "y": 3250, "cap": 0 },
+        "hauteur": 4,
+        "emprise": { "x": 596, "y": 3188, "w": 111, "h": 115 },
+        "collision": false,
+        "sol": true,
+        "triangles": 60,
+        "rects": []
+      },
+      {
+        "id": "poteau-1",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-1", "x": 227.7, "y": 2692, "cap": 0, "rang": 0 },
+        "remplace": "poteau-1",
+        "hauteur": 150,
+        "emprise": { "x": 223, "y": 2666, "w": 9, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-1-poteau", "x": 223, "y": 2688, "w": 9, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-2",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-2", "x": 635.6, "y": 2692, "cap": 0, "rang": 1 },
+        "remplace": "poteau-2",
+        "hauteur": 150,
+        "emprise": { "x": 631, "y": 2666, "w": 9, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-2-poteau", "x": 631, "y": 2688, "w": 9, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-3",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-3", "x": 1486.8, "y": 2692, "cap": 0, "rang": 2 },
+        "remplace": "poteau-3",
+        "hauteur": 150,
+        "emprise": { "x": 1482, "y": 2666, "w": 10, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-3-poteau", "x": 1482, "y": 2688, "w": 10, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-4",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-4", "x": 1882.3, "y": 2692, "cap": 0, "rang": 3 },
+        "remplace": "poteau-4",
+        "hauteur": 150,
+        "emprise": { "x": 1878, "y": 2666, "w": 9, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-4-poteau", "x": 1878, "y": 2688, "w": 9, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-5",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-5", "x": 2746.6, "y": 2692, "cap": 0, "rang": 4 },
+        "remplace": "poteau-5",
+        "hauteur": 150,
+        "emprise": { "x": 2742, "y": 2666, "w": 9, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-5-poteau", "x": 2742, "y": 2688, "w": 9, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-6",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-6", "x": 3157.2, "y": 2692, "cap": 0, "rang": 5 },
+        "remplace": "poteau-6",
+        "hauteur": 150,
+        "emprise": { "x": 3152, "y": 2666, "w": 10, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-6-poteau", "x": 3152, "y": 2688, "w": 10, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      },
+      {
+        "id": "poteau-7",
+        "type": "poteau",
+        "variante": "simple",
+        "spec": { "id": "poteau-7", "x": 4017.8, "y": 2692, "cap": 0, "rang": 6 },
+        "remplace": "poteau-7",
+        "hauteur": 150,
+        "emprise": { "x": 4013, "y": 2666, "w": 10, "h": 52 },
+        "collision": true,
+        "sol": false,
+        "triangles": 35,
+        "rects": [
+          { "id": "poteau-7-poteau", "x": 4013, "y": 2688, "w": 10, "h": 9, "hauteur": 150, "tirs": "arretes" }
+        ]
+      }
+    ],
+    "remplaces": [
+      "voiture-1",
+      "voiture-2",
+      "voiture-3",
+      "voiture-4",
+      "voiture-en-flammes",
+      "helicoptere",
+      "poteau-1",
+      "poteau-2",
+      "poteau-3",
+      "poteau-4",
+      "poteau-5",
+      "poteau-6",
+      "poteau-7"
+    ],
+    "cicatrices": [
+      { "x": 1492, "y": 1518, "w": 396, "h": 294 },
+      { "x": 1794, "y": 1571, "w": 114, "h": 102 },
+      { "x": 1886, "y": 1554, "w": 111, "h": 95 },
+      { "x": 1980, "y": 1538, "w": 107, "h": 79 },
+      { "x": 2074, "y": 1519, "w": 103, "h": 64 }
+    ],
+    "triangles": 3297
+  },
+  "interieur": {
+    "taille": 2,
+    "couleurs": {
+      "olive": { "jeton": "--game-tree", "vers": "--game-paint-3", "part": 0.35 },
+      "acier": { "jeton": "--game-metal", "vers": "--game-wall", "part": 0.35 },
+      "bois": { "jeton": "--game-wood-dark", "vers": "--game-wood", "part": 0.35 },
+      "toile": { "jeton": "--game-wreck-hull", "vers": "--game-tree", "part": 0.5 },
+      "etoffe": { "jeton": "--game-wreck-hull", "vers": "--game-plank", "part": 0.2 },
+      "cuir": { "jeton": "--game-bark", "vers": "--game-wood-dark", "part": 0.3 },
+      "bakelite": { "jeton": "--game-boot", "vers": "--game-lamp-metal", "part": 0.5 },
+      "couverture": { "jeton": "--game-tree", "vers": "--game-wreck-hull", "part": 0.3 },
+      "couverture-bande": { "jeton": "--game-plank-dark", "vers": "--game-tree", "part": 0.3 },
+      "verre": { "jeton": "--game-lamp-light", "vers": "--game-lamp-core", "part": 0.3 },
+      "verre-coeur": { "jeton": "--game-lamp-core", "part": 0 },
+      "cadran-vitre": { "jeton": "--game-plank", "vers": "--game-wreck-hull", "part": 0.4 },
+      "touche": { "jeton": "--game-pip-off", "vers": "--game-plank", "part": 0.3 },
+      "papier": { "jeton": "--game-plank", "vers": "--game-wreck-hull", "part": 0.35 },
+      "encre": { "jeton": "--game-lamp-metal", "vers": "--game-boot", "part": 0.3 },
+      "relief": { "jeton": "--game-plank-dark", "vers": "--game-rust", "part": 0.3 },
+      "riviere": { "jeton": "--game-paint-2", "vers": "--game-plank", "part": 0.35 },
+      "route": { "jeton": "--game-paint-1", "vers": "--game-plank-dark", "part": 0.45 },
+      "punaise": { "jeton": "--game-paint-1", "vers": "--game-boot", "part": 0.45 },
+      "ficelle": { "jeton": "--game-plank-dark", "vers": "--game-plank", "part": 0.3 },
+      "pansement": { "jeton": "--game-plank", "vers": "--game-pip-on", "part": 0.5 },
+      "medical-vert": { "jeton": "--game-tree", "vers": "--game-zombie", "part": 0.25 },
+      "medical-blanc": { "jeton": "--game-pip-on", "vers": "--game-plank", "part": 0.2 }
+    },
+    "objets": [
+      {
+        "id": "table-salle",
+        "type": "table",
+        "variante": "bois",
+        "floor": "rdc",
+        "spec": { "id": "table-salle", "x": 1720, "y": 2225, "w": 120, "l": 90, "hauteur": 40, "floor": "rdc", "remplace": "P12" },
+        "remplace": "P12",
+        "hauteur": 40,
+        "emprise": { "x": 1660, "y": 2180, "w": 120, "h": 90 },
+        "collision": false,
+        "triangles": 130,
+        "rects": []
+      },
+      {
+        "id": "table-etage",
+        "type": "table",
+        "variante": "bois",
+        "floor": "etage",
+        "spec": { "id": "table-etage", "x": 1120, "y": 1390, "w": 100, "l": 80, "hauteur": 40, "floor": "etage", "remplace": "Q4" },
+        "remplace": "Q4",
+        "hauteur": 40,
+        "emprise": { "x": 1070, "y": 1350, "w": 100, "h": 80 },
+        "collision": false,
+        "triangles": 120,
+        "rects": []
+      },
+      {
+        "id": "radio-salle",
+        "type": "radio",
+        "variante": "caisse",
+        "floor": "rdc",
+        "spec": { "id": "radio-salle", "x": 1690, "y": 2205, "cap": 0, "floor": "rdc", "base": 40, "taille": 2 },
+        "sur": "P12",
+        "hauteur": 70,
+        "emprise": { "x": 1677, "y": 2192, "w": 26, "h": 22 },
+        "collision": false,
+        "triangles": 52,
+        "rects": []
+      },
+      {
+        "id": "telephone-salle",
+        "type": "telephone",
+        "variante": "ouvert",
+        "floor": "rdc",
+        "spec": { "id": "telephone-salle", "x": 1755, "y": 2205, "cap": 0, "floor": "rdc", "base": 40, "taille": 2 },
+        "sur": "P12",
+        "hauteur": 52,
+        "emprise": { "x": 1748, "y": 2196, "w": 25, "h": 19 },
+        "collision": false,
+        "triangles": 50,
+        "rects": []
+      },
+      {
+        "id": "machine-salle",
+        "type": "machine",
+        "variante": "papier",
+        "floor": "rdc",
+        "spec": { "id": "machine-salle", "x": 1720, "y": 2245, "cap": 0, "floor": "rdc", "base": 40, "taille": 2 },
+        "sur": "P12",
+        "hauteur": 63,
+        "emprise": { "x": 1706, "y": 2236, "w": 25, "h": 18 },
+        "collision": false,
+        "triangles": 52,
+        "rects": []
+      },
+      {
+        "id": "carte-poche",
+        "type": "carte",
+        "variante": "grande",
+        "floor": "rdc",
+        "spec": { "id": "carte-poche", "x": 920, "y": 2355, "cap": 0, "face": "e", "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 58,
+        "emprise": { "x": 921, "y": 2321, "w": 1, "h": 68 },
+        "collision": false,
+        "triangles": 2,
+        "rects": []
+      },
+      {
+        "id": "carte-aile",
+        "type": "carte",
+        "variante": "grande",
+        "floor": "rdc",
+        "spec": { "id": "carte-aile", "x": 1470, "y": 1240, "cap": 0, "face": "o", "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 58,
+        "emprise": { "x": 1468, "y": 1206, "w": 1, "h": 68 },
+        "collision": false,
+        "triangles": 2,
+        "rects": []
+      },
+      {
+        "id": "carte-salle",
+        "type": "carte",
+        "variante": "grande",
+        "floor": "rdc",
+        "spec": { "id": "carte-salle", "x": 3110, "y": 2025, "cap": 0, "face": "o", "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 58,
+        "emprise": { "x": 3108, "y": 1991, "w": 1, "h": 68 },
+        "collision": false,
+        "triangles": 2,
+        "rects": []
+      },
+      {
+        "id": "brancard-salle",
+        "type": "brancard",
+        "variante": "couverture",
+        "floor": "rdc",
+        "spec": { "id": "brancard-salle", "x": 2414, "y": 2297.4, "cap": 0, "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 14,
+        "emprise": { "x": 2350, "y": 2280, "w": 128, "h": 34 },
+        "collision": true,
+        "triangles": 72,
+        "rects": [
+          { "id": "brancard-salle-brancard", "x": 2350, "y": 2280, "w": 128, "h": 34, "hauteur": 14, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "caisse-medicale-salle",
+        "type": "caisseMedicale",
+        "variante": "une",
+        "floor": "rdc",
+        "spec": { "id": "caisse-medicale-salle", "x": 2650, "y": 2356.4, "cap": 0, "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 20,
+        "emprise": { "x": 2631, "y": 2345, "w": 38, "h": 23 },
+        "collision": true,
+        "triangles": 30,
+        "rects": [
+          { "id": "caisse-medicale-salle-caisse", "x": 2631, "y": 2345, "w": 38, "h": 23, "hauteur": 20, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "casques-poche",
+        "type": "casques",
+        "variante": "deux",
+        "floor": "rdc",
+        "spec": { "id": "casques-poche", "x": 1320, "y": 2400, "cap": 20, "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 9,
+        "emprise": { "x": 1304, "y": 2394, "w": 36, "h": 17 },
+        "collision": false,
+        "triangles": 76,
+        "rects": []
+      },
+      {
+        "id": "casques-salle",
+        "type": "casques",
+        "variante": "deux",
+        "floor": "rdc",
+        "spec": { "id": "casques-salle", "x": 2540, "y": 2400, "cap": -30, "floor": "rdc", "base": 0, "taille": 2 },
+        "hauteur": 9,
+        "emprise": { "x": 2524, "y": 2387, "w": 30, "h": 32 },
+        "collision": false,
+        "triangles": 76,
+        "rects": []
+      },
+      {
+        "id": "radio-etage",
+        "type": "radio",
+        "variante": "caisse",
+        "floor": "etage",
+        "spec": { "id": "radio-etage", "x": 1095, "y": 1372, "cap": 0, "floor": "etage", "base": 40, "taille": 2 },
+        "sur": "Q4",
+        "hauteur": 70,
+        "emprise": { "x": 1082, "y": 1359, "w": 26, "h": 22 },
+        "collision": false,
+        "triangles": 52,
+        "rects": []
+      },
+      {
+        "id": "telephone-etage",
+        "type": "telephone",
+        "variante": "ouvert",
+        "floor": "etage",
+        "spec": { "id": "telephone-etage", "x": 1150, "y": 1372, "cap": 0, "floor": "etage", "base": 40, "taille": 2 },
+        "sur": "Q4",
+        "hauteur": 52,
+        "emprise": { "x": 1143, "y": 1363, "w": 25, "h": 19 },
+        "collision": false,
+        "triangles": 50,
+        "rects": []
+      },
+      {
+        "id": "machine-etage",
+        "type": "machine",
+        "variante": "papier",
+        "floor": "etage",
+        "spec": { "id": "machine-etage", "x": 1125, "y": 1410, "cap": 0, "floor": "etage", "base": 40, "taille": 2 },
+        "sur": "Q4",
+        "hauteur": 63,
+        "emprise": { "x": 1111, "y": 1401, "w": 25, "h": 18 },
+        "collision": false,
+        "triangles": 52,
+        "rects": []
+      },
+      {
+        "id": "carte-etage",
+        "type": "carte",
+        "variante": "grande",
+        "floor": "etage",
+        "spec": { "id": "carte-etage", "x": 1070, "y": 1465, "cap": 0, "face": "e", "floor": "etage", "base": 0, "taille": 2 },
+        "hauteur": 58,
+        "emprise": { "x": 1071, "y": 1431, "w": 1, "h": 68 },
+        "collision": false,
+        "triangles": 2,
+        "rects": []
+      },
+      {
+        "id": "brancard-etage",
+        "type": "brancard",
+        "variante": "couverture",
+        "floor": "etage",
+        "spec": { "id": "brancard-etage", "x": 1633.4, "y": 2224, "cap": 90, "floor": "etage", "base": 0, "taille": 2 },
+        "hauteur": 14,
+        "emprise": { "x": 1616, "y": 2160, "w": 34, "h": 128 },
+        "collision": true,
+        "triangles": 72,
+        "rects": [
+          { "id": "brancard-etage-brancard", "x": 1616, "y": 2160, "w": 34, "h": 128, "hauteur": 14, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "caisse-medicale-etage",
+        "type": "caisseMedicale",
+        "variante": "une",
+        "floor": "etage",
+        "spec": { "id": "caisse-medicale-etage", "x": 1636, "y": 2149, "cap": 0, "floor": "etage", "base": 0, "taille": 2 },
+        "hauteur": 20,
+        "emprise": { "x": 1617, "y": 2138, "w": 38, "h": 22 },
+        "collision": true,
+        "triangles": 30,
+        "rects": [
+          { "id": "caisse-medicale-etage-caisse", "x": 1617, "y": 2138, "w": 38, "h": 22, "hauteur": 20, "tirs": "passent" }
+        ]
+      },
+      {
+        "id": "casques-etage",
+        "type": "casques",
+        "variante": "deux",
+        "floor": "etage",
+        "spec": { "id": "casques-etage", "x": 1760, "y": 2460, "cap": 60, "floor": "etage", "base": 0, "taille": 2 },
+        "hauteur": 9,
+        "emprise": { "x": 1747, "y": 2446, "w": 32, "h": 30 },
+        "collision": false,
+        "triangles": 76,
+        "rects": []
+      }
+    ],
+    "triangles": 998
+  }
+}

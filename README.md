@@ -1,0 +1,35 @@
+# Z-Survival — Cinématiques
+
+Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), développées à part : pour l'instant, l'**animatique de la cinématique d'ouverture du niveau 1** (76,5 s, 12 plans), jouée en temps réel avec le moteur du jeu (Three.js 0.186.1). Contenu **provisoire** : modèles et poses du jeu, sons provisoires, pièces manquantes en blocs gris.
+
+## Lancer
+- `npm ci` : installe les outils (lint, tests ; aucune dépendance d'exécution).
+- `npm run serve`, puis <http://localhost:4173/cinematique.html>.
+- Paramètres :
+  - `?gfx=faible|moyen|eleve` : préréglage graphique ;
+  - `?t=45` : départ à 45 s ;
+  - `?test=1` : accès de test `window.__zsCine`.
+
+## Tests
+- `npm run lint` · `npm test` (Vitest) · `npm run test:e2e` (Playwright).
+- En local : Chromium préinstallé, jamais `playwright install`. En CI : Chrome du runner.
+
+## Organisation
+| Quoi | Où |
+|---|---|
+| Copie figée du jeu | Les fichiers listés dans `jeu-source.json`, pris au commit indiqué de Z-Survival. **Jamais modifiés ici.** |
+| Mettre à jour la copie | `node scripts/copie-jeu.mjs <chemin de Z-Survival> [commit]` (option `--ajouter a,b` pour de nouveaux fichiers). |
+| Page | `cinematique.html`, `css/cinematique.css`, `js/cinematique-page/` |
+| Logique pure | `js/core/cinematique/` (timeline, P-51 intact) |
+| Données | `data/cinematique/` (catalogue `index.json`, timeline `niveau-1.json`) |
+| Textes | `data/i18n/cinematique.json` |
+| Jetons de couleur | `css/cinematique-jetons.css` |
+| Fiche de référence | `Docs/ref/cinematique.md` (relevé, format, décisions, retours, mesure) |
+| Bilan | `Docs/lots/lot-14a.md` |
+
+## Publication
+Le dépôt est privé : GitHub Pages y demande un abonnement, donc le workflow `pages.yml` est sauté. Une fois le dépôt public :
+1. Settings → Pages → Source « GitHub Actions » ;
+2. push de `main` ou lancement manuel du workflow « Pages ».
+
+L'adresse sera alors `https://nowyyy.github.io/Z-Survival-Cinematiques/`.
