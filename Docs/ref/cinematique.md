@@ -959,3 +959,18 @@ Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes r
 
   Plafonds : 400 appels, 60 000 triangles. Les images par seconde de cette machine ne disent rien des téléphones : la mesure du propriétaire reste à faire (Moyen visé à 60 i/s).
 - **Tests** : `tests/unit/decor.test.js` ; `tests/e2e/cinematique.spec.js` (couchant, campagne, voiles, lumière du feu, petit feu, ombres figées).
+
+## 14. Lot 14c — sons de la cinématique (relevé et plan)
+Branche `lot-14c`, partie de `lot-14b` (`5fe252b`) : les sons s'appuient sur les gestes et les plans du lot 14b. Lot fait à la suite du 14b à la demande du propriétaire (« fais tous les prochains lots »), sans arrêt de validation entre les parties ; tout reste **provisoire**.
+
+### 14.1 Relevé
+- **Moteur de synthèse de la copie** (`js/core/synth.js`, pur) : recettes en couches `osc` (sinus, triangle, scie, carré ; hauteur balayée, vibrato, modulation d'amplitude), `noise` (blanc, rose, brun ; filtres biquad balayés), `ring` (partiels résonants), `voice` (formants) ; post-traitement : saturation, réverbération de Schroeder (`post.reverb`), pic et niveau cibles, bouclage par fondu enchaîné ; 10 s au plus par recette ; mêmes entrées → mêmes échantillons. Rendu par tranches : `planSounds` et `renderSounds` (`js/game/sound-loader.js`).
+- **Lecteur de la page** (`js/cinematique-page/sons.js`, lot 14a) : sons du jeu (`data/game/sounds.json`) et du menu (`data/menu/sons.json`), calculés au chargement, joués après le premier geste, arrêtés net à la pause et au déplacement de la tête de lecture ; événements ponctuels seulement (un son long n'est pas repris si l'on se place au milieu).
+- **Manquants** (§3) : moteur et hélice, montée du moteur, piqué, crash, sifflement d'oreilles, écho des tirs, lutte, musique.
+
+### 14.2 Plan
+- **Recettes nouvelles en données** : `data/cinematique/sons.json` (format des recettes de `sounds.json`, identifiants `cine-*`), rendues par le moteur de la copie ; rien dans `js/core/`.
+- **Timeline** : source `cine` ; champs `duree` (son long, en boucle si la recette boucle) et `fondu` (fin adoucie) ; `sonsActifsA(tl, t)` (pur) donne les sons longs en cours à un temps donné et leur décalage, pour les reprendre après un déplacement de la tête de lecture ou une reprise de la lecture.
+- **Sons** : `cine-moteur` (boucle : bourdon de V12, battement de l'hélice), `cine-moteur-montee`, `cine-pique` (sifflement qui monte, souffle), `cine-crash` (choc, métal, grondement, réverbération), `cine-sifflement` (acouphène après le crash, monde étouffé), `cine-echo-tir` (échos du tir sur le bâtiment, réverbération longue), `cine-lutte` (frottements et souffles, 3 variantes), `cine-musique` (boucle sombre de 10 s, à partir du plan 9).
+- Les sons du menu du crash (P10) sont remplacés par `cine-crash` ; le vent provisoire du moteur est remplacé par `cine-moteur`.
+- **Tests** : recettes valides et déterministes (pic sous le plafond, durée ≤ 10 s, boucles), chaque son `cine` de la timeline existe, `sonsActifsA` pur, aucun son avant le premier geste (e2e).
