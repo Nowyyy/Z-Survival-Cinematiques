@@ -8,8 +8,8 @@
    { "id": "jaw", "parent": "head", "offset": [0, 2.6, 1] },
    { "id": "eyeL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
    { "id": "eyeR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
-   { "id": "eyeZL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
-   { "id": "eyeZR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
+   { "id": "eyeZL", "parent": "head", "offset": [1.95, 4.12, 4.2] },
+   { "id": "eyeZR", "parent": "head", "offset": [-1.95, 4.12, 4.2] },
    { "id": "zombie", "parent": "head", "offset": [0, 1.9, 4] },
    { "id": "lidL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
    { "id": "lidR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
@@ -47,12 +47,12 @@
  },
  "paupiereFermee": 1.3,
  "transitionYeux": {
-  "_note": "Démonstration de la planche (et repère du plan 3) : paupières qui se ferment (tête qui tombe, silence), spasme (peau pâle à cet instant), yeux humain → zombie, paupières mi-closes. Secondes. Mouvement réduit : coupe franche au spasme.",
+  "_note": "Démonstration de la planche (et repère du plan 3) : paupières qui se ferment (tête qui tombe, silence), spasme (peau pâle à cet instant), yeux humain → zombie, yeux grands ouverts comme les avatars du menu. Paupières cachées (échelle 0) quand elles sont ouvertes. Secondes. Mouvement réduit : coupe franche au spasme.",
   "duree": 2.2,
   "fermeture": [0, 0.6],
   "spasme": 1,
   "yeux": [1, 1.6],
   "ouverture": [1.1, 1.5],
-  "paupieresZombie": 0.15
+  "paupieresZombie": 0
  }
 }

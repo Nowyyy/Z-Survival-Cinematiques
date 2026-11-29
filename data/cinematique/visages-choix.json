@@ -1,4 +1,4 @@
 {
- "_note": "Lot 14b (partie B) : visage retenu par le propriétaire pour toute la cinématique, à comparer sur planche-visages.html : A (proche des avatars du menu), B (plus détaillée), C (relief sculpté). Fichier absent ou valeur inconnue : A.",
+ "_note": "Lot 14b (partie B) : visage retenu pour toute la cinématique. Choix du propriétaire (29/11) : A, les visages des avatars du menu (js/menu/avatar.js de Z-Survival). Autres valeurs comparées sur planche-visages.html : B (plus détaillée), C (relief sculpté). Fichier absent ou valeur inconnue : A.",
  "visage": "A"
 }

@@ -198,7 +198,9 @@ export function poseVisage(poses, { expression = 'neutre', paupieres = 0, yeux =
   angles.lidR = [ferme, 0, 0];
   const k = zombie ? borne(fini(yeux) ? yeux : 0, 0, 1) : 0;
   const humain = 1 - k;
-  return { angles, scales: { eyeL: humain, eyeR: humain, eyeZL: k, eyeZR: k, zombie: k } };
+  // Paupières ouvertes : cachées (échelle 0), comme les avatars du menu qui n'en ont pas ; elles paraissent dès qu'elles se ferment.
+  const lid = ferme > 0 ? 1 : 0;
+  return { angles, scales: { eyeL: humain, eyeR: humain, eyeZL: k, eyeZR: k, zombie: k, lidL: lid, lidR: lid } };
 }
 
 const lisse = (t) => t * t * (3 - 2 * t);
