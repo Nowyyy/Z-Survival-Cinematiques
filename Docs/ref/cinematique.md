@@ -778,3 +778,43 @@ Le manche devient un maillage à part dans `js/core/cinematique/avion.js` (code 
 | Q8 — Saut F4 | Deux versions comparées à la partie E (`?saut=ellipse` ou `?saut=enjambe`). |
 | Q9 — Jetons | `--game-ciel-*`, `--game-campagne` et `--game-provisoire` renommés en `--cine-*` (partie F, ou B si le propriétaire préfère). |
 | Q10 — Durées | Au plus +2,1 s (plans 3, 8, 10, 11), soit 78,6 s ; chaque changement signalé. |
+
+### 13.10 Partie B — planche des visages et du camarade zombie (réalisée)
+Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes règles que `cinematique.html`), liée depuis `index.html` et publiée avec le site.
+
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/visages.js` | Pur. `lireChoixVisage`, `squeletteCine`, `validerPoses`, `validerVisages`, `piecesVisage`, `appliquerSang`, `varianteVisage`, `trianglesVariante`, `prise`, `poseNommee`, `poseVisage`, `etatTransition`, `fusionnerPoses`. |
+| `js/core/cinematique/persos.js` | Pur. `validerPersos`, `variantePerso` (pilote et camarade, gros plan, normal riche ou simple), `ajouterVariantes`, `indiceTenue`. |
+| `data/cinematique/poses.json` | Squelette étendu `cine-v2`, groupes d'os, prises des mains, expressions, pose `planche-mains`, transition des yeux. |
+| `data/cinematique/visages.json` | Pièces des visages A, B, C, visage minimal du niveau normal, pièces communes du gros plan (oreilles, paupières, mains en 3 blocs), palette (jetons ou couleurs dérivées de jetons). |
+| `data/cinematique/persos.json` | Pilote (epoque-A, standard, lampe) et camarade (epoque-C sur un squelette de genre zombie, bandage, tenues `humain` et `zombie`). |
+| `data/cinematique/visages-choix.json` | Visage retenu (`A` pour l'instant) ; absent ou invalide : A. |
+| `js/cinematique-page/poseur.js` | `creerPoseur(perso, corps)` : refait `setAngles` et les échelles du corps long sur les os du kit (squelette étendu compris), sans `setAnim`. |
+| `js/cinematique-page/planche.js` | La planche. |
+
+- **Jetons nouveaux** (`css/cinematique-jetons.css`) : `--cine-peau-camarade`, `--cine-bandage`, `--cine-bandage-sale`. Les autres couleurs sont des jetons de la copie ou des couleurs dérivées de deux jetons (`paletteColor` de la copie).
+- **Écart avec le plan (§13.1)** : 16 os ajoutés au lieu de 13 (35 en tout). Les yeux ont un os par œil (`eyeL`, `eyeR`, `eyeZL`, `eyeZR`), sinon la mise à l'échelle rapprochait les deux yeux pendant la transition ; un os `zombie` porte la bouche ouverte, les joues creuses et la tache du menton du camarade (échelle 0 → 1 avec les yeux). Les pièces sur la tête sans côté (oreilles) sont écrites des deux côtés : `expandParts` ne fait le miroir que pour un os en `L`.
+- **Paupières** : plaque qui tourne autour du centre de l'œil (0 : ouverte, rangée sous l'arcade ; 1,3 rad : close), présentes au gros plan seulement.
+- **Planche** :
+  - réglages : personnage (pilote, camarade humain, camarade zombie), visage (A, B, C ; le retenu est marqué), affichage (un seul, les trois visages, les trois personnages), vue (visage, buste, mains, en pied), niveau (gros plan, normal riche, normal simple), éclairage (cockpit au crépuscule, nuit de la carte), prise des mains (ouvertes, poings, manche, pistolet, à plat, griffe) ;
+  - rotation (coupée en mouvement réduit, angle au curseur), transition des yeux jouable (paupières qui se ferment, peau pâle au spasme, yeux qui changent, paupières mi-closes ; coupe franche en mouvement réduit) et curseur des yeux ;
+  - mesure : images par seconde, appels, triangles de la vue et de chaque personnage ; `?sang=0` (`levelOf` de `blood.js`) retire la tache du menton et passe celle du bandage en boue ;
+  - accès de test `?test=1` : `window.__zsPlanche` (`getState`, `regler`, `transitionA`).
+- **Mesures** (Chromium sans carte graphique, 667 × 375) :
+
+  | Vue | Appels | Triangles de la vue | Triangles par personnage |
+  |---|---|---|---|
+  | Un gros plan | 3 | 2 536 à 2 940 | pilote A 2 476, B 2 696, C 2 488 ; camarade A 2 628, B 2 880, C 2 568 |
+  | Trois gros plans (B, le plus lourd) | 9 | 8 636 | 2 696, 2 880, 2 880 |
+  | Trois personnages, normal riche | 9 | 6 940 | 2 240, 2 260, 2 260 |
+  | Trois personnages, normal simple | 9 | 3 076 | 952, 972, 972 |
+
+  Chaque personnage coûte 3 appels : le corps, la lueur (lampe du pilote, yeux du camarade) et le proxy d'ombre. Tout est sous le budget du gros plan (3 000 triangles) et loin des plafonds de la vue. Les images par seconde de cette machine ne disent rien des téléphones.
+- **Limites de la planche** :
+  - chaque variante a son propre atlas dans le kit (la planche en charge une dizaine, 3,9 Mo en tout) ; la cinématique n'en chargera que deux par personnage (le visage retenu au gros plan, le normal) ;
+  - le camarade humain est déjà un personnage de genre zombie : sa pose humaine (`repos`) est calculée avec un rig de genre joueur, ses bras restent ceux de la pose du pistolet du jeu ;
+  - pas de bascule automatique gros plan / normal sur la planche (elle viendra avec les plans, partie C).
+- **Tests** : `tests/unit/visages.test.js` (données valides, refus des entrées hostiles, fichier de choix, budgets, pilote et camarade, sang, pureté et déterminisme, prises, visage, transition, fusion) ; `tests/e2e/planche.spec.js` (chaque réglage sans erreur sous les budgets, transition, commandes, mouvement réduit, `?sang=0`, axe sans violation, aucune requête externe ni écriture). Copie figée inchangée (`copie-jeu.test.js`).
+- **Limites affichées dans la page de la cinématique** : visage, yeux, bandage et camarade zombie renvoient à la planche et à leur partie d'intégration (C, D).
+- **Arrêt** : le propriétaire choisit A, B ou C (`visages-choix.json`, ou en le disant) ; une Pull Request vers `main` permet de tester la planche sur téléphone.

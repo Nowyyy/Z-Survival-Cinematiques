@@ -1,0 +1,31 @@
+{
+ "_provisoire": "Lot 14b (partie B) : personnages de la cinématique, construits en mémoire par js/core/cinematique/persos.js à partir des recettes d'époque de la copie (data/game/persos-epoque.json, jamais modifié). Pilote : Survivant epoque-A, tenue standard, lampe coudée. Camarade : recette epoque-C (pièces américaines, avant-bras gauche découvert) posée sur un squelette de genre zombie (emplacement marcheur : posture, style et contacts du marcheur), bandage taché, tenues « humain » puis « zombie » (peau pâle, changée au spasme du plan 3). Couleurs : jetons (css/cinematique-jetons.css, copie de css/tokens.css). Provisoire.",
+ "schema": 1,
+ "pieces": {
+  "bandage-avant-bras": [
+   {"id": "bandage", "joint": "elbowL", "kind": "capsule", "dims": {"r": 2.35, "h": 5, "caps": 1, "radial": 8}, "offset": [0, -5, 0], "palette": "bandage", "cloth": true},
+   {"id": "bandageNoeud", "joint": "elbowL", "kind": "box", "dims": {"w": 1.4, "h": 1.1, "d": 0.9}, "offset": [2.1, -6.1, 0.6], "palette": "bandage"},
+   {"id": "bandageTache", "joint": "elbowL", "kind": "box", "dims": {"w": 2.2, "h": 2.1, "d": 0.35}, "offset": [0, -5.5, 2.25], "palette": "tache", "sang": true, "sansSang": "bandageSale"}
+  ]
+ },
+ "persos": {
+  "pilote": {
+   "depuis": {"emplacement": "joueur", "recette": "epoque-A"},
+   "tenue": "standard",
+   "lampe": true
+  },
+  "camarade": {
+   "depuis": {"emplacement": "joueur", "recette": "epoque-C"},
+   "emplacement": "marcheur",
+   "genre": "zombie",
+   "retire": ["gunGrip", "gunSlide", "hammerHandle", "hammerHead"],
+   "pieces": ["bandage-avant-bras"],
+   "palette": {"bandage": "--cine-bandage", "bandageSale": "--cine-bandage-sale", "tache": "--sang-sec"},
+   "tenueDepart": "boue",
+   "tenues": [
+    {"id": "humain", "palette": {}},
+    {"id": "zombie", "palette": {"peau": "--cine-peau-camarade", "levres": {"jeton": "--cine-peau-camarade", "vers": "--perso-sombre", "part": 0.3}}}
+   ]
+  }
+ }
+}

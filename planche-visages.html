@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="zs-canal" content="source">
+  <title>Z-Survival · Cinématiques (planche des visages)</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+  <link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/barlow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/cinematique-jetons.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cinematique.css">
+  <script type="module" src="js/cinematique-page/planche.js"></script>
+</head>
+<body class="cine-page">
+  <noscript>
+    <p class="noscript">Cette page a besoin de JavaScript.</p>
+  </noscript>
+  <main id="app" class="planche" hidden>
+    <div class="planche-vue">
+      <div id="planche-scene" class="planche-scene" aria-hidden="true"></div>
+      <section class="planche-mesure" aria-labelledby="planche-mesure-titre">
+        <h2 id="planche-mesure-titre" class="cine-mesure-titre" data-i18n="dev.cinematique.mesure.titre"></h2>
+        <dl class="cine-mesure-liste">
+          <div><dt data-i18n="dev.cinematique.mesure.ips"></dt><dd id="mesure-ips">–</dd></div>
+          <div><dt data-i18n="dev.cinematique.mesure.appels"></dt><dd id="mesure-appels">–</dd></div>
+          <div><dt data-i18n="dev.cinematique.mesure.triangles"></dt><dd id="mesure-triangles">–</dd></div>
+        </dl>
+        <ul id="mesure-persos" class="planche-persos"></ul>
+      </section>
+    </div>
+
+    <section class="planche-panneau" aria-labelledby="planche-titre">
+      <h1 id="planche-titre" class="planche-titre" data-i18n="dev.planche.titre"></h1>
+      <p class="planche-note" data-i18n="dev.planche.avertissement"></p>
+      <p id="planche-retenu" class="planche-retenu"></p>
+      <div class="planche-champs" role="group" aria-label="Réglages" data-i18n-label="dev.planche.reglages">
+        <label class="planche-champ"><span data-i18n="dev.planche.perso"></span><select id="ctl-perso" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.visage"></span><select id="ctl-visage" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.affichage"></span><select id="ctl-affichage" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.vue"></span><select id="ctl-vue" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.niveau"></span><select id="ctl-niveau" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.eclairage"></span><select id="ctl-eclairage" class="cine-select"></select></label>
+        <label class="planche-champ"><span data-i18n="dev.planche.prise"></span><select id="ctl-prise" class="cine-select"></select></label>
+      </div>
+      <div class="planche-ligne">
+        <button id="ctl-rotation" class="cine-bouton" type="button" aria-pressed="true" data-i18n="dev.planche.rotation"></button>
+        <label class="planche-curseur"><span data-i18n="dev.planche.angle"></span><input id="ctl-angle" class="cine-curseur" type="range" min="-180" max="180" step="5" value="0"></label>
+      </div>
+      <div class="planche-ligne">
+        <button id="ctl-transition" class="cine-bouton cine-lecture" type="button" data-i18n="dev.planche.transition"></button>
+        <label class="planche-curseur"><span data-i18n="dev.planche.yeux"></span><input id="ctl-yeux" class="cine-curseur" type="range" min="0" max="1" step="0.05" value="0"></label>
+      </div>
+      <p id="planche-reduit" class="planche-note" data-i18n="dev.planche.reduit" hidden></p>
+      <p id="planche-statut" class="planche-statut" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

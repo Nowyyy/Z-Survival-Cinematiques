@@ -1,6 +1,6 @@
 name: Tests
 
-# Lint, Vitest (catalogue, timeline, avion, copie figée, pureté) et Playwright (page des cinématiques), à chaque push et Pull Request.
+# Lint, Vitest (catalogue, timeline, avion, visages, copie figée, pureté) et Playwright (page des cinématiques, planche des visages), à chaque push et Pull Request.
 on:
   push:
   pull_request:

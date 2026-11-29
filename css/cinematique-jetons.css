@@ -8,3 +8,9 @@
   --game-campagne: #9aa08a;         /* teinte de l'herbe vue d'avion (multipliée par la texture d'herbe) */
   --game-provisoire: #8c8c8c;       /* blocs gris des pièces provisoires (sièges, tableau de bord, bandage) */
 }
+/* Lot 14b (partie B) : camarade zombie (peau pâle après la transition, bandage), provisoires. */
+:root {
+  --cine-peau-camarade: #cbcab0;    /* peau du camarade devenu zombie : gris jaunâtre pâle, entre --perso-peau-joueur et --perso-peau-cendre */
+  --cine-bandage: #cfc6b0;          /* bandage de l'avant-bras, blanc cassé sali */
+  --cine-bandage-sale: #8a7558;     /* tache du bandage sans sang (?sang=0) : brun de boue */
+}

@@ -1,0 +1,58 @@
+{
+ "_provisoire": "Lot 14b (partie B) : squelette étendu de la cinématique (cine-v2, construit en mémoire à partir de skeletons.v2 de la copie de data/game/poses-v2.json), prises des mains en 3 blocs, expressions du visage et transition des yeux humain → zombie. Valeurs provisoires ; les poses et les gestes des plans arrivent aux parties C à E. Angles d'Euler 'YXZ' en radians, côté gauche ; le côté droit est le miroir (y et z au signe inverse, comme sideSetA de pose-v2.js). Unités du personnage (35 par mètre).",
+ "schema": 1,
+ "squelette": {
+  "base": "v2",
+  "id": "cine-v2",
+  "ajouts": [
+   { "id": "jaw", "parent": "head", "offset": [0, 2.6, 1] },
+   { "id": "eyeL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
+   { "id": "eyeR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
+   { "id": "eyeZL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
+   { "id": "eyeZR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
+   { "id": "zombie", "parent": "head", "offset": [0, 1.9, 4] },
+   { "id": "lidL", "parent": "head", "offset": [1.7, 3.8, 4.25] },
+   { "id": "lidR", "parent": "head", "offset": [-1.7, 3.8, 4.25] },
+   { "id": "browL", "parent": "head", "offset": [1.75, 4.75, 4.4] },
+   { "id": "browR", "parent": "head", "offset": [-1.75, 4.75, 4.4] },
+   { "id": "thumbL", "parent": "wristL", "offset": [1.5, -1.5, 0.9] },
+   { "id": "thumbR", "parent": "wristR", "offset": [-1.5, -1.5, 0.9] },
+   { "id": "indexL", "parent": "wristL", "offset": [0.85, -2.6, 0.8] },
+   { "id": "indexR", "parent": "wristR", "offset": [-0.85, -2.6, 0.8] },
+   { "id": "digitsL", "parent": "wristL", "offset": [-0.55, -2.6, 0.8] },
+   { "id": "digitsR", "parent": "wristR", "offset": [0.55, -2.6, 0.8] }
+  ]
+ },
+ "groupes": {
+  "visage": ["jaw", "eyeL", "eyeR", "eyeZL", "eyeZR", "zombie", "lidL", "lidR", "browL", "browR"],
+  "mains": ["thumbL", "thumbR", "indexL", "indexR", "digitsL", "digitsR"]
+ },
+ "prises": {
+  "ouverte": { "thumbL": [0, 0, 0.3], "indexL": [-0.1, 0, 0], "digitsL": [-0.15, 0, 0] },
+  "poing": { "thumbL": [-0.7, 0, -0.45], "indexL": [-1.55, 0, 0], "digitsL": [-1.65, 0, 0] },
+  "manche": { "thumbL": [-0.55, 0, -0.35], "indexL": [-1.2, 0, 0], "digitsL": [-1.3, 0, 0] },
+  "pistolet": { "thumbL": [-0.5, 0, -0.3], "indexL": [-0.2, 0, 0], "digitsL": [-1.45, 0, 0] },
+  "planche": { "thumbL": [-0.15, 0, 0.45], "indexL": [-0.3, 0, 0], "digitsL": [-0.3, 0, 0] },
+  "griffe": { "thumbL": [-0.45, 0, 0.35], "indexL": [-0.85, 0, 0.1], "digitsL": [-0.95, 0, -0.1] }
+ },
+ "expressions": {
+  "neutre": {},
+  "douleur": { "browL": [0, 0, -0.3], "jaw": [0.1, 0, 0] },
+  "effort": { "browL": [0, 0, 0.28], "jaw": [0.04, 0, 0] },
+  "zombie": { "browL": [0, 0, 0.18], "jaw": [0.32, 0, 0] }
+ },
+ "poses": {
+  "_note": "Poses fixes (côté gauche ; le droit en miroir), sur la base d'une animation de la copie. Les poses et gestes des plans arrivent aux parties C à E.",
+  "planche-mains": { "base": "repos", "angles": { "shoulderL": [-1.1, -0.3, 0], "elbowL": [-0.9, 0, 0], "wristL": [0.2, 0.5, 0] } }
+ },
+ "paupiereFermee": 1.3,
+ "transitionYeux": {
+  "_note": "Démonstration de la planche (et repère du plan 3) : paupières qui se ferment (tête qui tombe, silence), spasme (peau pâle à cet instant), yeux humain → zombie, paupières mi-closes. Secondes. Mouvement réduit : coupe franche au spasme.",
+  "duree": 2.2,
+  "fermeture": [0, 0.6],
+  "spasme": 1,
+  "yeux": [1, 1.6],
+  "ouverture": [1.1, 1.5],
+  "paupieresZombie": 0.15
+ }
+}

@@ -321,3 +321,125 @@
     font-weight: var(--font-weight-bold);
   }
 }
+
+/* Lot 14b (partie B) — Planche des visages (planche-visages.html) : scène à gauche (en haut en portrait), réglages à droite (en bas en
+   portrait), mesure en bas de la scène (les visages restent dégagés). Mêmes jetons, mêmes cibles de 44 px, focus visible de base.css. */
+.planche {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 34%);
+}
+
+.planche-vue {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.planche-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.planche-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.planche-mesure {
+  position: absolute;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: calc(8px + env(safe-area-inset-left));
+  max-width: calc(100% - 16px);
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.planche-persos {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.planche-panneau {
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) 16px;
+  background: var(--color-bg);
+  border-left: 1px solid var(--color-border);
+}
+
+.planche-titre {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.planche-note,
+.planche-retenu,
+.planche-statut {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.planche-note {
+  color: var(--color-text-muted);
+}
+
+.planche-retenu {
+  font-weight: var(--font-weight-bold);
+}
+
+.planche-statut:empty {
+  display: none;
+}
+
+.planche-champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+.planche-champ,
+.planche-curseur {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+
+.planche-champ .cine-select {
+  width: 100%;
+}
+
+.planche-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.planche-curseur .cine-curseur {
+  width: 100%;
+}
+
+@media (orientation: portrait) {
+  .planche {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 55%) minmax(0, 45%);
+  }
+
+  .planche-panneau {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+    padding-left: calc(16px + env(safe-area-inset-left));
+  }
+}

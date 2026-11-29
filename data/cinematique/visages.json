@@ -1,0 +1,110 @@
+{
+ "_provisoire": "Lot 14b (partie B) : pièces des visages et des mains (format des pièces de data/game/characters-v2.json, os du squelette cine-v2 de data/cinematique/poses.json, unités du personnage, z vers l'avant). Trois variantes à comparer (A proche des avatars du menu, B plus détaillée, C relief sculpté), plus le visage minimal du niveau normal. « humain » : tous les personnages ; « zombie » : le camarade seulement (os eyeZL, eyeZR et zombie, échelle 0 → 1 à la transition). sang: true : pièce retirée à ?sang=0. Couleurs : entrées de palette (jetons ou couleurs dérivées de jetons), jamais en dur. Provisoire.",
+ "schema": 1,
+ "palette": {
+  "pupille": "--perso-sombre",
+  "trait": {"jeton": "--perso-sombre", "ombre": -0.2},
+  "sourcils": {"jeton": "--perso-sombre", "ombre": -0.1},
+  "oeil": {"jeton": "--perso-tissu-os", "ombre": -0.08},
+  "iris": {"jeton": "--perso-cuir", "ombre": -0.35},
+  "levres": {"jeton": "--perso-peau-joueur", "vers": "--sang-sec", "part": 0.22},
+  "orbite": {"jeton": "--perso-sombre", "ombre": -0.45},
+  "creux": {"jeton": "--perso-peau-joueur", "vers": "--perso-sombre", "part": 0.6},
+  "oeilZombie": {"jeton": "--perso-yeux", "vers": "--perso-tissu-os", "part": 0.55},
+  "yeux": "--perso-yeux",
+  "tache": "--sang-sec"
+ },
+ "commun": {
+  "gros-plan": {
+   "_note": "Gros plan : oreilles remises (retirées des recettes d'époque), moufle remplacée par trois blocs (pouce, index, trois autres doigts), paupières.",
+   "retire": ["fingersL"],
+   "pieces": [
+    {"id": "oreilleG", "joint": "head", "kind": "sphere", "dims": {"rx": 0.8, "ry": 1.4, "rz": 0.7, "w": 6, "h": 4}, "offset": [4.4, 4.0, 0], "palette": "peau", "skin": true},
+    {"id": "oreilleD", "joint": "head", "kind": "sphere", "dims": {"rx": 0.8, "ry": 1.4, "rz": 0.7, "w": 6, "h": 4}, "offset": [-4.4, 4.0, 0], "palette": "peau", "skin": true},
+    {"id": "paupiereL", "joint": "lidL", "kind": "box", "dims": {"w": 1.45, "h": 1.35, "d": 0.2}, "offset": [0, 0.48, 0.13], "rotation": [-1.3, 0, 0], "palette": "peau", "skin": true, "mirror": true},
+    {"id": "pouceL", "joint": "thumbL", "kind": "box", "dims": {"w": 0.95, "h": 1.9, "d": 0.95}, "offset": [0.15, -0.85, 0.15], "rotation": [0, 0, 0.35], "palette": "peau", "skin": true, "mirror": true},
+    {"id": "indexL", "joint": "indexL", "kind": "box", "dims": {"w": 1.05, "h": 2.35, "d": 1.3}, "offset": [0, -1.05, 0], "palette": "peau", "skin": true, "mirror": true},
+    {"id": "doigtsL", "joint": "digitsL", "kind": "box", "dims": {"w": 2.05, "h": 2.2, "d": 1.3}, "offset": [0, -0.95, 0], "palette": "peau", "skin": true, "mirror": true}
+   ]
+  },
+  "normal": {
+   "_note": "Niveau normal : pièces du jeu, plus le visage minimal.",
+   "retire": [],
+   "pieces": []
+  }
+ },
+ "normal": {
+  "humain": [
+   {"id": "oeilL", "joint": "eyeL", "kind": "box", "dims": {"w": 0.6, "h": 0.6, "d": 0.3}, "offset": [0, 0, 0.15], "palette": "pupille", "mirror": true},
+   {"id": "bouche", "joint": "jaw", "kind": "box", "dims": {"w": 1.6, "h": 0.28, "d": 0.4}, "offset": [0, -0.8, 3.1], "palette": "trait"}
+  ],
+  "zombie": [
+   {"id": "lueurL", "joint": "eyeZL", "kind": "box", "dims": {"w": 0.65, "h": 0.55, "d": 0.3}, "offset": [0, 0, 0.2], "palette": "yeux", "material": "glow", "mirror": true},
+   {"id": "boucheZombie", "joint": "zombie", "kind": "box", "dims": {"w": 2.0, "h": 0.75, "d": 0.45}, "offset": [0, -0.1, 0.05], "palette": "orbite"}
+  ]
+ },
+ "variantes": {
+  "A": {
+   "_note": "Proche des avatars du menu (js/menu/avatar.js de Z-Survival) : deux points sombres, bouche en trait courbe ; zombie : orbites sombres, yeux luisants, bouche ouverte, menton taché.",
+   "humain": [
+    {"id": "oeilL", "joint": "eyeL", "kind": "sphere", "dims": {"rx": 0.6, "ry": 0.62, "rz": 0.36, "w": 6, "h": 4}, "offset": [0, 0, 0.12], "palette": "pupille", "mirror": true},
+    {"id": "sourcilL", "joint": "browL", "kind": "box", "dims": {"w": 1.6, "h": 0.34, "d": 0.45}, "offset": [0, 0, 0], "palette": "sourcils", "mirror": true},
+    {"id": "nez", "joint": "head", "kind": "wedge", "dims": {"w": 0.8, "h": 0.55, "d": 1.3}, "offset": [0, 3.05, 4.6], "rotation": [1.5708, 0, 0], "palette": "peau", "skin": true},
+    {"id": "boucheG", "joint": "jaw", "kind": "box", "dims": {"w": 1.0, "h": 0.28, "d": 0.4}, "offset": [0.45, -0.8, 3.08], "rotation": [0, 0.3, 0.18], "palette": "trait"},
+    {"id": "boucheD", "joint": "jaw", "kind": "box", "dims": {"w": 1.0, "h": 0.28, "d": 0.4}, "offset": [-0.45, -0.8, 3.08], "rotation": [0, -0.3, -0.18], "palette": "trait"}
+   ],
+   "zombie": [
+    {"id": "orbiteL", "joint": "eyeZL", "kind": "sphere", "dims": {"rx": 0.95, "ry": 0.78, "rz": 0.3, "w": 6, "h": 4}, "offset": [0, 0, 0.05], "palette": "orbite", "mirror": true},
+    {"id": "lueurL", "joint": "eyeZL", "kind": "sphere", "dims": {"rx": 0.45, "ry": 0.45, "rz": 0.3, "w": 6, "h": 4}, "offset": [0, 0, 0.22], "palette": "yeux", "material": "glow", "mirror": true},
+    {"id": "boucheZombie", "joint": "zombie", "kind": "box", "dims": {"w": 2.3, "h": 0.9, "d": 0.5}, "offset": [0, -0.1, 0.05], "palette": "orbite"},
+    {"id": "mentonTache", "joint": "zombie", "kind": "box", "dims": {"w": 0.9, "h": 1.3, "d": 0.3}, "offset": [0.25, -1.15, -0.2], "rotation": [-0.45, 0, 0], "palette": "tache", "sang": true}
+   ]
+  },
+  "B": {
+   "_note": "Plus détaillée : globes clairs, iris et pupilles, nez à bout et narines, lèvres, menton ; zombie : globes jaunis, iris luisants, orbites cernées.",
+   "humain": [
+    {"id": "globeL", "joint": "eyeL", "kind": "sphere", "dims": {"rx": 0.68, "ry": 0.5, "rz": 0.36, "w": 8, "h": 5}, "offset": [0, 0, 0.05], "palette": "oeil", "mirror": true},
+    {"id": "irisL", "joint": "eyeL", "kind": "sphere", "dims": {"rx": 0.32, "ry": 0.32, "rz": 0.14, "w": 6, "h": 4}, "offset": [0, -0.02, 0.36], "palette": "iris", "mirror": true},
+    {"id": "pupilleL", "joint": "eyeL", "kind": "sphere", "dims": {"rx": 0.14, "ry": 0.14, "rz": 0.08, "w": 4, "h": 3}, "offset": [0, -0.02, 0.47], "palette": "pupille", "mirror": true},
+    {"id": "sourcilL", "joint": "browL", "kind": "box", "dims": {"w": 1.8, "h": 0.36, "d": 0.5}, "offset": [0, 0, 0], "rotation": [0, 0.25, 0.08], "palette": "sourcils", "mirror": true},
+    {"id": "nez", "joint": "head", "kind": "wedge", "dims": {"w": 0.9, "h": 0.65, "d": 1.6}, "offset": [0, 3.1, 4.6], "rotation": [1.5708, 0, 0], "palette": "peau", "skin": true},
+    {"id": "nezBout", "joint": "head", "kind": "box", "dims": {"w": 0.85, "h": 0.5, "d": 0.5}, "offset": [0, 2.4, 4.85], "palette": "peau", "skin": true},
+    {"id": "narineG", "joint": "head", "kind": "box", "dims": {"w": 0.3, "h": 0.2, "d": 0.2}, "offset": [0.3, 2.07, 5.05], "palette": "orbite"},
+    {"id": "narineD", "joint": "head", "kind": "box", "dims": {"w": 0.3, "h": 0.2, "d": 0.2}, "offset": [-0.3, 2.07, 5.05], "palette": "orbite"},
+    {"id": "levreHaut", "joint": "head", "kind": "box", "dims": {"w": 1.9, "h": 0.32, "d": 0.4}, "offset": [0, 1.95, 4.12], "palette": "levres"},
+    {"id": "levreBas", "joint": "jaw", "kind": "box", "dims": {"w": 1.7, "h": 0.34, "d": 0.42}, "offset": [0, -1.15, 3.0], "palette": "levres"},
+    {"id": "fente", "joint": "jaw", "kind": "box", "dims": {"w": 1.7, "h": 0.14, "d": 0.35}, "offset": [0, -0.88, 3.06], "palette": "trait"},
+    {"id": "menton", "joint": "jaw", "kind": "box", "dims": {"w": 1.8, "h": 0.9, "d": 0.5}, "offset": [0, -2.0, 2.45], "palette": "peau", "skin": true}
+   ],
+   "zombie": [
+    {"id": "orbiteL", "joint": "eyeZL", "kind": "sphere", "dims": {"rx": 1.0, "ry": 0.85, "rz": 0.28, "w": 6, "h": 4}, "offset": [0, 0, -0.02], "palette": "orbite", "mirror": true},
+    {"id": "globeZombieL", "joint": "eyeZL", "kind": "sphere", "dims": {"rx": 0.7, "ry": 0.52, "rz": 0.37, "w": 6, "h": 4}, "offset": [0, 0, 0.06], "palette": "oeilZombie", "mirror": true},
+    {"id": "lueurL", "joint": "eyeZL", "kind": "sphere", "dims": {"rx": 0.3, "ry": 0.3, "rz": 0.15, "w": 4, "h": 3}, "offset": [0, -0.02, 0.38], "palette": "yeux", "material": "glow", "mirror": true},
+    {"id": "boucheZombie", "joint": "zombie", "kind": "box", "dims": {"w": 2.1, "h": 0.8, "d": 0.5}, "offset": [0, -0.12, 0.08], "palette": "orbite"},
+    {"id": "mentonTache", "joint": "zombie", "kind": "box", "dims": {"w": 0.9, "h": 1.3, "d": 0.3}, "offset": [0.25, -1.15, -0.2], "rotation": [-0.45, 0, 0], "palette": "tache", "sang": true}
+   ]
+  },
+  "C": {
+   "_note": "Relief sculpté (proposition de l'agent) : arcade en avant d'orbites en creux, nez, pommettes et mâchoire en blocs, bouche en fente ; le visage se lit par l'ombre en lumière basse. Zombie : orbites profondes, lueur au fond, joues creusées, bouche ouverte.",
+   "humain": [
+    {"id": "arcade", "joint": "head", "kind": "box", "dims": {"w": 3.9, "h": 0.85, "d": 1.0}, "offset": [0, 4.55, 4.25], "rotation": [-0.35, 0, 0], "palette": "peau", "skin": true},
+    {"id": "creuxL", "joint": "eyeL", "kind": "box", "dims": {"w": 1.4, "h": 0.75, "d": 0.25}, "offset": [0, 0, 0.05], "palette": "creux", "mirror": true},
+    {"id": "oeilL", "joint": "eyeL", "kind": "box", "dims": {"w": 0.45, "h": 0.45, "d": 0.2}, "offset": [0, -0.02, 0.2], "palette": "pupille", "mirror": true},
+    {"id": "sourcilL", "joint": "browL", "kind": "box", "dims": {"w": 1.5, "h": 0.25, "d": 0.3}, "offset": [0, 0.05, 0.25], "palette": "sourcils", "mirror": true},
+    {"id": "nez", "joint": "head", "kind": "wedge", "dims": {"w": 1.1, "h": 0.9, "d": 1.9}, "offset": [0, 3.0, 4.5], "rotation": [1.5708, 0, 0], "palette": "peau", "skin": true},
+    {"id": "pommetteG", "joint": "head", "kind": "box", "dims": {"w": 1.2, "h": 0.7, "d": 0.8}, "offset": [2.2, 2.45, 3.85], "rotation": [0, 0.45, 0], "palette": "peau", "skin": true},
+    {"id": "pommetteD", "joint": "head", "kind": "box", "dims": {"w": 1.2, "h": 0.7, "d": 0.8}, "offset": [-2.2, 2.45, 3.85], "rotation": [0, -0.45, 0], "palette": "peau", "skin": true},
+    {"id": "machoire", "joint": "jaw", "kind": "box", "dims": {"w": 3.4, "h": 1.2, "d": 1.4}, "offset": [0, -2.0, 2.35], "palette": "peau", "skin": true},
+    {"id": "fente", "joint": "jaw", "kind": "box", "dims": {"w": 1.8, "h": 0.22, "d": 0.3}, "offset": [0, -0.85, 3.1], "palette": "trait"}
+   ],
+   "zombie": [
+    {"id": "orbiteL", "joint": "eyeZL", "kind": "box", "dims": {"w": 1.6, "h": 1.05, "d": 0.4}, "offset": [0, 0, 0.1], "palette": "orbite", "mirror": true},
+    {"id": "lueurL", "joint": "eyeZL", "kind": "box", "dims": {"w": 0.55, "h": 0.45, "d": 0.2}, "offset": [0, -0.05, 0.3], "palette": "yeux", "material": "glow", "mirror": true},
+    {"id": "joueG", "joint": "zombie", "kind": "box", "dims": {"w": 1.0, "h": 1.4, "d": 0.3}, "offset": [2.2, 0.2, -0.35], "rotation": [0, 0.6, 0], "palette": "creux"},
+    {"id": "joueD", "joint": "zombie", "kind": "box", "dims": {"w": 1.0, "h": 1.4, "d": 0.3}, "offset": [-2.2, 0.2, -0.35], "rotation": [0, -0.6, 0], "palette": "creux"},
+    {"id": "boucheZombie", "joint": "zombie", "kind": "box", "dims": {"w": 2.2, "h": 0.8, "d": 0.45}, "offset": [0, -0.1, 0.12], "palette": "orbite"},
+    {"id": "mentonTache", "joint": "zombie", "kind": "box", "dims": {"w": 0.9, "h": 1.3, "d": 0.3}, "offset": [0.25, -1.15, -0.2], "rotation": [-0.45, 0, 0], "palette": "tache", "sang": true}
+   ]
+  }
+ }
+}

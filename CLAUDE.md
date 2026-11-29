@@ -14,7 +14,7 @@ Français seul, mobile d'abord, sans dépendance d'exécution. Avant de modifier
 - Un besoin dans un fichier du jeu (`modeleAvion`, poses, personnages…) se règle dans Z-Survival, puis par une nouvelle copie ; sinon par du code propre aux cinématiques.
 
 ## Fichiers propres aux cinématiques
-`cinematique.html`, `index.html`, `css/cinematique.css`, `css/cinematique-jetons.css`, `js/cinematique-page/`, `js/core/cinematique/`, `data/cinematique/`, `data/i18n/cinematique.json`, `tests/`, `scripts/`, `Docs/`.
+`cinematique.html`, `planche-visages.html`, `index.html`, `css/cinematique.css`, `css/cinematique-jetons.css`, `js/cinematique-page/`, `js/core/cinematique/`, `data/cinematique/`, `data/i18n/cinematique.json`, `tests/`, `scripts/`, `Docs/`.
 
 ## Règles
 - **Logique pure** : `js/core/cinematique/` sans Three.js, DOM, horloge, réseau, stockage ni Math.random ; le temps en paramètre, le hasard par `rng.js`. Même t → même état.
