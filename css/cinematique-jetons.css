@@ -1,16 +1,30 @@
 /* Jetons de couleur propres aux cinématiques (seul fichier de couleurs hors de la copie figée de css/tokens.css, qui n'est jamais modifiée) :
-   ciel du crépuscule du plateau de vol, campagne, blocs gris des pièces provisoires. Lus par js/game/palette.js (createTokenLookup). Provisoires. */
+   ciel du crépuscule du plateau de vol, campagne, blocs gris des pièces provisoires. Lus par js/game/palette.js (createTokenLookup). Provisoires.
+   Lot 14b (partie F, Q9) : préfixe --cine- (un nom en --game- aurait pu rencontrer un jeton du jeu). */
 :root {
-  --game-ciel-haut: #1c2642;        /* haut du ciel au crépuscule (bleu nuit) */
-  --game-ciel-horizon: #a8694a;     /* horizon au soleil couchant (cuivre) ; aussi couleur de la brume du plateau de vol */
-  --game-ciel-bas: #2e2c33;         /* sous l'horizon (campagne lointaine dans la brume) */
-  --game-ciel-soleil: #f0b48a;      /* lumière basse du soleil couchant */
-  --game-campagne: #9aa08a;         /* teinte de l'herbe vue d'avion (multipliée par la texture d'herbe) */
-  --game-provisoire: #8c8c8c;       /* blocs gris des pièces provisoires (sièges, tableau de bord, bandage) */
+  --cine-ciel-haut: #1c2642;        /* haut du ciel au crépuscule (bleu nuit) */
+  --cine-ciel-horizon: #a8694a;     /* horizon au soleil couchant (cuivre) ; aussi couleur de la brume du plateau de vol */
+  --cine-ciel-bas: #2e2c33;         /* sous l'horizon (campagne lointaine dans la brume) */
+  --cine-ciel-soleil: #f0b48a;      /* lumière basse du soleil couchant */
+  --cine-campagne: #9aa08a;         /* teinte de l'herbe vue d'avion (multipliée par la texture d'herbe) */
+  --cine-provisoire: #8c8c8c;       /* blocs gris des pièces provisoires (sièges, tableau de bord, bandage) */
 }
 /* Lot 14b (partie B) : camarade zombie (peau pâle après la transition, bandage), provisoires. */
 :root {
   --cine-peau-camarade: #cbcab0;    /* peau du camarade devenu zombie : gris jaunâtre pâle, entre --perso-peau-joueur et --perso-peau-cendre */
   --cine-bandage: #cfc6b0;          /* bandage de l'avant-bras, blanc cassé sali */
   --cine-bandage-sale: #8a7558;     /* tache du bandage sans sang (?sang=0) : brun de boue */
+}
+/* Lot 14b (partie F) : ciel du crépuscule (soleil, nuages, assombrissement du plan 1 au plan 4) et campagne sous la brume (parcelles, haies,
+   bosquets), provisoires. */
+:root {
+  --cine-ciel-horizon-tard: #6e4038; /* horizon à la fin du plateau de vol (plan 4) : le couchant s'éteint */
+  --cine-ciel-haut-tard: #121a30;    /* haut du ciel à la fin du plateau de vol */
+  --cine-soleil-disque: #ffd8a0;     /* disque du soleil bas */
+  --cine-nuage: #5a3e42;             /* bandes de nuages bas, à contre-jour */
+  --cine-champ-1: #7f8a5e;           /* parcelle : prairie */
+  --cine-champ-2: #9c9460;           /* parcelle : chaume */
+  --cine-champ-3: #6c7450;           /* parcelle : pâture sombre */
+  --cine-champ-4: #8a7a58;           /* parcelle : labour */
+  --cine-haie: #3f4a32;              /* haies et bosquets */
 }

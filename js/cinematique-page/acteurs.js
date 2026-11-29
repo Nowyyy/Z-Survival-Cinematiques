@@ -79,7 +79,7 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
 
   // Avion : matières partagées par les deux échelles (atlas du décor d'époque, verre transparent, disque de l'hélice).
   const couleurs = couleursEpoque(decorEpoque.couleurs ?? {}, lookup);
-  const gris = lineaire(lookup('--game-provisoire') ?? [138, 138, 138]);
+  const gris = lineaire(lookup('--cine-provisoire') ?? [138, 138, 138]);
   const teinte = (mat) => {
     if (mat === 'provisoire') return gris;
     const cle = MATIERES[mat]?.teinte;
@@ -95,7 +95,7 @@ export async function creerActeurs({ timeline: tl, settings, palette, lookup, sc
   const matAvion = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true });
   const matVerre = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-wreck-glass'), transparent: true, opacity: 0.45, depthWrite: false });
   const matDisque = new THREE.MeshBasicMaterial({ color: couleur(lookup, '--game-wreck-metal'), transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
-  const matBloc = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-provisoire') });
+  const matBloc = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--cine-provisoire') });
   const kitArmes = armes ? creerKitArmes({ donnees: armes.donnees, palette: armes.palette }) : null;
 
   // Deux planches tenues (jeton --game-plank), dans le repère de l'os qui les porte : une géométrie, un appel.

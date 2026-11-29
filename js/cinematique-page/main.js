@@ -86,7 +86,7 @@ async function demarrer() {
 
   const palette = readPalette();
   const lookup = createTokenLookup();
-  const carte = await creerCarte({ renderer, settings, palette, lookup, reduit, onProgress: (p) => dire(t('dev.cinematique.chargement', { pct: Math.round(p * 90) })) });
+  const carte = await creerCarte({ renderer, settings, palette, lookup, reduit, timeline: tl, preset, onProgress: (p) => dire(t('dev.cinematique.chargement', { pct: Math.round(p * 90) })) });
   const vol = creerVol({ textures: carte.textures, lookup, timeline: tl, renderer });
   const acteurs = await creerActeurs({ timeline: tl, settings, palette, lookup, scenes: { vol: vol.scene, carte: carte.scene }, render: carte.render, reduit, donnees, maxFigurants, sang: levelOf(query.get('sang') ?? '1') !== '0' });
   const sons = creerSons({ timeline: tl, search });
@@ -227,6 +227,12 @@ async function demarrer() {
     sang.appliquer(e);
     if (e.plan.decor === 'vol') vol.appliquer(e, camera);
     else carte.appliquer(e, dt, camera, focus);
+    // Lot 14b (partie F) : ombres figées pendant la montée finale de la caméra (plan 12) : la passe d'ombre n'est plus refaite à chaque image.
+    const figees = e.plan.ombresFigees === true;
+    if (renderer.shadowMap.enabled && figees === renderer.shadowMap.autoUpdate) {
+      renderer.shadowMap.autoUpdate = !figees;
+      renderer.shadowMap.needsUpdate = true;
+    }
     renderer.render(e.plan.decor === 'vol' ? vol.scene : carte.scene, camera);
     mesure.calls = renderer.info.render.calls;
     mesure.triangles = renderer.info.render.triangles;
@@ -283,6 +289,7 @@ async function demarrer() {
       acteurs: dernier ? dernier.acteurs.filter((a) => a.visible).map((a) => a.id) : [],
       noir: dernier?.noir ?? 0, feu: dernier?.feu ?? 0, epave: carte.stats().epave, fenetre: dernier ? { ...dernier.fenetre } : null, camera: dernier ? { ...dernier.camera } : null,
       sons: sons.etat(),
+      decor: { ombresFigees: !renderer.shadowMap.autoUpdate, crepuscule: vol.mesure.crepuscule, bocage: vol.mesure.bocage, ...(({ petitFeu, lumiereFeu, voiles }) => ({ petitFeu, lumiereFeu, voiles }))(carte.stats()) },
       cine: { niveaux: { ...acteurs.mesure.niveaux }, peau: { ...acteurs.mesure.peau }, tetes: { ...acteurs.mesure.tetes }, objets: { ...acteurs.mesure.objets }, mainManche: acteurs.mesure.mainManche, manche: acteurs.mesure.manche, fumee: vol.mesure.fumee, visage: donnees.choix, sang: { ...sang.mesure } },
     });
     window.__zsCine = {

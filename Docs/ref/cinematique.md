@@ -4,7 +4,7 @@
 > - Les textes de la page sont dans `data/i18n/cinematique.json`, les jetons de couleur dans `css/cinematique-jetons.css`.
 > - Les notes sur `tests/selection.json`, `scripts/build.mjs`, l'empreinte `?v=` et le journal concernent l'ancien emplacement dans Z-Survival.
 > - Le retour dans le jeu (déclenchement au premier « JOUER », menu Cinématiques) est le lot 14d, qui se fera dans Z-Survival.
-Branche `lot-14a`. Partie A : relevé (§1 à §7) ; décisions du propriétaire (§8) ; partie B : animatique (§9). Lot 14b (visages, animations, décor) : relevé et plan au §13. Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
+Branche `lot-14a`. Partie A : relevé (§1 à §7) ; décisions du propriétaire (§8) ; partie B : animatique (§9). Lot 14b (visages, animations, décor) : relevé et plan au §13, parties B à F aux §13.10 à §13.14, bilan dans `Docs/lots/lot-14b.md`. Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
 **Dormante** : aucune entrée dans `jeu.html`, le menu, la sauvegarde ni le décor. On ne l'atteint que par la page technique `cinematique.html` (partie B). Le déclenchement en jeu et le menu Cinématiques appartiennent au lot 14d, qui n'est pas planifié.
 
 ## 1. Ce qui se réutilise (chemins exacts)
@@ -932,3 +932,30 @@ Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes r
   - l'ouverture de F4 est basse (de 16 à 44 unités) : les mains du zombie passent près du linteau ;
   - le Colt est rangé pendant la barricade sans geste pour le ranger ni le reprendre.
 - **Tests** : `tests/unit/fuite.test.js` (variantes, silhouettes, course, ellipse et enjambement, planches, zombie de la fenêtre, recul, glissement des pieds) ; `tests/e2e/cinematique.spec.js` (Colt gardé, planches tenues puis posées, silhouettes, variante `?saut=enjambe`, budgets).
+
+### 13.14 Partie F — décor, finitions et bilan (réalisée)
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/decor.js` | Pur. `campagne` (tuile de bocage : parcelles, haies, bosquets arrondis, couleurs en jetons), `crepuscule` (avancée du couchant), `voilesPlan` (voiles de brume d'un plan), `lueurFeu` (vacillement de la lumière du feu). |
+| `js/cinematique-page/vol.js` | Couchant qui s'éteint du plan 1 au plan 4 (dôme et brume), soleil bas et bandes de nuages (1 appel), campagne en 3 × 3 tuiles qui défile (1 appel). |
+| `js/cinematique-page/carte.js` | Voiles de brume verticaux (1 appel, bruit qui dérive selon t, immobile en mouvement réduit) ; lumière du feu (Moyen et Élevé) ; second feu plus petit pour l'extinction (fondu enchaîné, plans 10 et 11). |
+| `js/cinematique-page/main.js` | Ombres figées (`shadowMap.autoUpdate` coupé) pendant la montée de la caméra du plan 12. |
+| `js/core/cinematique/timeline.js` | Champs de plan `voiles` et `ombresFigees`. |
+| `css/cinematique-jetons.css` | Jetons renommés en `--cine-*` (Q9) ; jetons nouveaux du couchant, du soleil, des nuages, des parcelles et des haies. |
+
+- **Ciel du crépuscule** (plans 1 à 4) : dôme et brume passent de `--cine-ciel-haut`/`--cine-ciel-horizon` à leurs teintes « tard » ; soleil bas (disque et halo, derrière la caméra, d'où vient la lumière) ; bandes de nuages tout autour de l'horizon.
+- **Campagne** : bocage (parcelles de 4 teintes, haies, bosquets) sous la brume ; la limite « campagne sans relief » est retirée.
+- **Voiles de brume verticaux** : plans 6 à 10 (8 à 12 voiles, de 150 à 900 unités de la caméra) ; au plan 9 ils passent entre la caméra et les silhouettes.
+- **Feu** : lumière orangée sur les personnages pendant que l'épave brûle (Moyen et Élevé), extinction en deux feux jusqu'à la fumée seule du jeu au plan 12 (P4).
+- **Plan 12 en Élevé** : ombres figées dès 0,5 s (la passe d'ombre n'est plus refaite pendant la montée) ; les lumières des lampes restent (les retirer recompilerait les matières). Mesure à refaire sur les téléphones du propriétaire.
+- **Mesures finales** (Chromium sans carte graphique, 667 × 375 ; maximum de 6 instants par plan) :
+
+  | Plan | Élevé : appels / triangles | Moyen : appels / triangles |
+  |---|---|---|
+  | 1 à 4 | 13 à 18 / 11 576 à 12 208 | 13 à 18 / 9 000 à 12 208 |
+  | 5 à 8 | 32 à 41 / 13 121 à 17 943 | 26 à 35 / 14 765 à 19 727 |
+  | 9 | 52 / 30 911 | 57 / 26 419 |
+  | 10 à 12 | 39 à 42 / 17 607 à 18 361 | 32 à 38 / 17 881 à 20 089 |
+
+  Plafonds : 400 appels, 60 000 triangles. Les images par seconde de cette machine ne disent rien des téléphones : la mesure du propriétaire reste à faire (Moyen visé à 60 i/s).
+- **Tests** : `tests/unit/decor.test.js` ; `tests/e2e/cinematique.spec.js` (couchant, campagne, voiles, lumière du feu, petit feu, ombres figées).

@@ -188,7 +188,6 @@
         ]
       ],
       "provisoire": [
-        "dev.cinematique.provisoire.campagne",
         "dev.cinematique.provisoire.moteur"
       ],
       "cameras": [
@@ -1161,7 +1160,17 @@
           "gain": 0.7,
           "provisoire": true
         }
-      ]
+      ],
+      "voiles": {
+        "nombre": 8,
+        "distance": [
+          150,
+          650
+        ],
+        "hauteur": 110,
+        "largeur": 200,
+        "opacite": 0.3
+      }
     },
     {
       "id": "p07-camarade-zombie",
@@ -1440,7 +1449,17 @@
           "gain": 0.7,
           "provisoire": true
         }
-      ]
+      ],
+      "voiles": {
+        "nombre": 8,
+        "distance": [
+          150,
+          650
+        ],
+        "hauteur": 110,
+        "largeur": 200,
+        "opacite": 0.3
+      }
     },
     {
       "id": "p08-colt",
@@ -1744,7 +1763,17 @@
           "acteur": "camarade",
           "tireur": "pilote"
         }
-      ]
+      ],
+      "voiles": {
+        "nombre": 8,
+        "distance": [
+          150,
+          650
+        ],
+        "hauteur": 110,
+        "largeur": 200,
+        "opacite": 0.3
+      }
     },
     {
       "id": "p09-silhouettes",
@@ -2194,7 +2223,17 @@
           "gain": 0.7,
           "provisoire": true
         }
-      ]
+      ],
+      "voiles": {
+        "nombre": 12,
+        "distance": [
+          200,
+          900
+        ],
+        "hauteur": 160,
+        "largeur": 260,
+        "opacite": 0.35
+      }
     },
     {
       "id": "p10-fenetre",
@@ -2505,7 +2544,17 @@
           "gain": 0.6,
           "provisoire": true
         }
-      ]
+      ],
+      "voiles": {
+        "nombre": 10,
+        "distance": [
+          200,
+          800
+        ],
+        "hauteur": 130,
+        "largeur": 240,
+        "opacite": 0.3
+      }
     },
     {
       "id": "p11-planches",
@@ -2857,7 +2906,8 @@
           "gain": 0.7,
           "provisoire": true
         }
-      ]
+      ],
+      "ombresFigees": 0.5
     }
   ],
   "variantes": {
@@ -3161,7 +3211,17 @@
             "gain": 0.6,
             "provisoire": true
           }
-        ]
+        ],
+        "voiles": {
+          "nombre": 10,
+          "distance": [
+            200,
+            800
+          ],
+          "hauteur": 130,
+          "largeur": 240,
+          "opacite": 0.3
+        }
       }
     }
   }

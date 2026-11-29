@@ -250,6 +250,16 @@ export function validerTimeline(entree, { mouvements = null, variante = null } =
       if (!ok) erreurs.push(`${ou}.fumee : { acteur (avion du plan), debut, cadence, vie, point, montee, ecart, taille [début, fin] }`);
       else fumee = { acteur: f.acteur, debut: f.debut, cadence: f.cadence, vie: f.vie, point: [...f.point], montee: f.montee, ecart: f.ecart, taille: [...f.taille] };
     }
+    // Lot 14b (partie F) : voiles de brume verticaux { nombre, distance: [min, max], hauteur, largeur, opacite } ; ombres figées.
+    let voiles = null;
+    if (p.voiles !== undefined) {
+      const v = p.voiles;
+      const ok = estObjet(v) && Number.isInteger(v.nombre) && v.nombre >= 1 && v.nombre <= 16 && Array.isArray(v.distance) && v.distance.length === 2 && v.distance.every((x) => fini(x) && x > 0) && v.distance[0] < v.distance[1]
+        && fini(v.hauteur) && v.hauteur > 0 && fini(v.largeur) && v.largeur > 0 && fini(v.opacite) && v.opacite > 0 && v.opacite <= 1;
+      if (!ok) erreurs.push(`${ou}.voiles : { nombre (1 à 16), distance [min, max], hauteur, largeur, opacite }`);
+      else voiles = { nombre: v.nombre, distance: [...v.distance], hauteur: v.hauteur, largeur: v.largeur, opacite: v.opacite };
+    }
+    if (p.ombresFigees !== undefined && !(fini(p.ombresFigees) && p.ombresFigees >= 0 && p.ombresFigees <= d)) erreurs.push(`${ou}.ombresFigees : temps du plan`);
     // Lot 14b (partie D) : événements de sang { t, type (touche | mort), acteur (touché), tireur } ; acteurs du plan.
     const sang = (Array.isArray(p.sang) ? p.sang : []).map((e, j) => {
       const o = `${ou}.sang[${j}]`;
@@ -258,7 +268,7 @@ export function validerTimeline(entree, { mouvements = null, variante = null } =
       return ok ? { t: e.t, type: e.type, acteur: e.acteur, tireur: e.tireur } : null;
     }).filter(Boolean);
     if (p.sang !== undefined && !Array.isArray(p.sang)) erreurs.push(`${ou}.sang : liste`);
-    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, sang, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
+    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, sang, voiles, ombresFigees: fini(p.ombresFigees) ? p.ombresFigees : null, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
     debut += d;
     return plan;
   }).filter(Boolean);
@@ -478,7 +488,7 @@ export function etatA(tl, t, { reduit = false, maxFigurants = null } = {}) {
   return {
     t: tg,
     duree: dureeTotale(tl),
-    plan: { index: i, id: plan.id, nom: plan.nom, t: tl0, duree: plan.duree, debut: plan.debut, decor: plan.decor, provisoire: [...plan.provisoire], brume: { ...plan.brume }, defilement: plan.defilement, parcours: plan.defilement * tl0 },
+    plan: { index: i, id: plan.id, nom: plan.nom, t: tl0, duree: plan.duree, debut: plan.debut, decor: plan.decor, ombresFigees: plan.ombresFigees !== null && tl0 >= plan.ombresFigees, provisoire: [...plan.provisoire], brume: { ...plan.brume }, defilement: plan.defilement, parcours: plan.defilement * tl0 },
     camera: cameraA(tl, plan, tl0, reduit),
     acteurs,
     noir: borne(courbeA(plan.noir, tl0, 0), 0, 1),

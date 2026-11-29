@@ -1,6 +1,6 @@
 # Z-Survival — Cinématiques
 
-Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), développées à part : pour l'instant, l'**animatique de la cinématique d'ouverture du niveau 1** (76,5 s, 12 plans), jouée en temps réel avec le moteur du jeu (Three.js 0.186.1). Contenu **provisoire** : modèles et poses du jeu, sons provisoires, pièces manquantes en blocs gris.
+Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), développées à part : pour l'instant, la **cinématique d'ouverture du niveau 1** (76,5 s, 12 plans), jouée en temps réel avec le moteur du jeu (Three.js 0.186.1). Lot 14b : visages du menu, poses et gestes propres (cockpit, sol, fuite, barricade), camarade zombie, sang selon `blood.js`, ciel, campagne, brume et feu. Encore **provisoire** : sons (lot 14c), intérieur du cockpit en blocs gris.
 
 ## Lancer
 - `npm ci` : installe les outils (lint, tests ; aucune dépendance d'exécution).
@@ -9,7 +9,9 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
 - Paramètres :
   - `?gfx=faible|moyen|eleve` : préréglage graphique ;
   - `?t=45` : départ à 45 s ;
-  - `?test=1` : accès de test `window.__zsCine`.
+  - `?test=1` : accès de test `window.__zsCine` ;
+  - `?sang=0|reduit|1` : niveau du sang (`blood.js`) ;
+  - `?saut=enjambe` : enjambement complet de la fenêtre F4 (sinon l'ellipse du montage).
 
 ## Tests
 - `npm run lint` · `npm test` (Vitest) · `npm run test:e2e` (Playwright).
@@ -26,7 +28,7 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
 | Textes | `data/i18n/cinematique.json` |
 | Jetons de couleur | `css/cinematique-jetons.css` |
 | Fiche de référence | `Docs/ref/cinematique.md` (relevé, format, décisions, retours, mesure) |
-| Bilan | `Docs/lots/lot-14a.md` |
+| Bilans | `Docs/lots/lot-14a.md`, `Docs/lots/lot-14b.md` |
 
 ## Publication
 Le dépôt est privé : GitHub Pages y demande un abonnement, donc le workflow `pages.yml` est sauté. Une fois le dépôt public :

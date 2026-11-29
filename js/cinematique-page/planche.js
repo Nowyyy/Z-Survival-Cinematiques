@@ -89,15 +89,15 @@ async function demarrer() {
 
   // Éclairages : cockpit au crépuscule (lumière basse du couchant, rebond chaud par en dessous) ; nuit de la carte (valeurs de world.js du jeu).
   const lumieres = {
-    cockpit: { fond: couleur('--game-ciel-bas'), groupe: new THREE.Group() },
+    cockpit: { fond: couleur('--cine-ciel-bas'), groupe: new THREE.Group() },
     nuit: { fond: couleur('--game-fog'), groupe: new THREE.Group() },
   };
   {
-    const soleil = new THREE.DirectionalLight(couleur('--game-ciel-soleil'), 2.6);
+    const soleil = new THREE.DirectionalLight(couleur('--cine-ciel-soleil'), 2.6);
     soleil.position.set(-60, 50, 70);
-    const rebond = new THREE.DirectionalLight(couleur('--game-ciel-horizon'), 0.9);
+    const rebond = new THREE.DirectionalLight(couleur('--cine-ciel-horizon'), 0.9);
     rebond.position.set(10, -30, 60);
-    lumieres.cockpit.groupe.add(new THREE.AmbientLight(couleur('--game-ciel-haut'), 1.6), soleil, rebond);
+    lumieres.cockpit.groupe.add(new THREE.AmbientLight(couleur('--cine-ciel-haut'), 1.6), soleil, rebond);
     const lune = new THREE.DirectionalLight(couleur('--game-sun'), 3.5);
     lune.position.set(-90, 120, 37);
     lumieres.nuit.groupe.add(new THREE.AmbientLight(couleur('--game-ambient'), 2.3), lune);

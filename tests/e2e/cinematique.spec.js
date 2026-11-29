@@ -174,6 +174,28 @@ test('fuite et barricade (lot 14b-E) : Colt gardé, planches tenues puis posées
   expect(suivi.externes).toEqual([]);
 });
 
+test('décor (lot 14b-F) : couchant qui s\'éteint, campagne, voiles de brume, lumière du feu, petit feu de l\'extinction, ombres figées au plan 12', async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
+  const suivi = { externes: [], problemes: [] };
+  await ouvrir(page, baseURL, suivi, '/cinematique.html?test=1&gfx=eleve');
+  const aller = (x) => page.evaluate((t) => window.__zsCine.aller(t), x);
+  const p1 = await aller(1);
+  expect(p1.decor.crepuscule).toBeLessThan(0.1);
+  expect(p1.decor.bocage).toBeGreaterThan(1000);
+  expect((await aller(23)).decor.crepuscule).toBeGreaterThan(0.9);
+  const p7 = await aller(38.6);
+  expect(p7.decor.voiles).toBeGreaterThan(0);
+  expect(p7.decor.lumiereFeu).toBeGreaterThan(1);
+  expect((await aller(62)).decor.petitFeu).toBe(true);
+  expect((await aller(66.7)).decor.ombresFigees).toBe(false);
+  const fin = await aller(71);
+  expect(fin.decor.ombresFigees).toBe(true);
+  expect(fin.decor.voiles).toBe(0);
+  expect(fin.render.calls).toBeLessThanOrEqual(400);
+  expect(suivi.externes).toEqual([]);
+  expect(suivi.problemes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };
