@@ -69,16 +69,7 @@ export function validerPoses(json, skeletons) {
   for (const [nom, p] of Object.entries(obj(j.prises))) angles(`prise ${nom}`, p, 'mains');
   if (!obj(j.expressions).neutre) erreurs.push('expression « neutre » absente');
   for (const [nom, p] of Object.entries(obj(j.expressions))) angles(`expression ${nom}`, p, 'visage', nom === 'neutre');
-  const tousOs = [...connus];
-  for (const [nom, p] of Object.entries(obj(j.poses))) {
-    if (nom.startsWith('_')) continue;
-    const o = obj(p);
-    if (typeof o.base !== 'string') erreurs.push(`pose ${nom} : base`);
-    for (const [os, v] of Object.entries(obj(o.angles))) {
-      if (!tousOs.includes(os) || (droit(os) === null && /R$/.test(os))) erreurs.push(`pose ${nom} : os ${os}`);
-      if (!vec3(v)) erreurs.push(`pose ${nom} : angles de ${os}`);
-    }
-  }
+  // Poses et gestes : validés par erreursGestes (poses.js), qui connaît l'héritage et les animations de la copie.
   if (!fini(j.paupiereFermee)) erreurs.push('paupiereFermee');
   const tr = obj(j.transitionYeux);
   const plage = (k) => Array.isArray(tr[k]) && tr[k].length === 2 && tr[k].every(fini) && tr[k][0] <= tr[k][1];
@@ -230,4 +221,24 @@ export function fusionnerPoses(...poses) {
     for (const [id, v] of Object.entries(obj(o.scales))) if (fini(v)) out.scales[id] = v;
   }
   return out;
+}
+
+// --- Bascule gros plan / normal (§13.3) -----------------------------------------------------------------------------------------------
+export const SEUIL_GROS_PLAN = 0.05; // part de la hauteur de l'image occupée par la tête
+export const MAX_GROS_PLANS = 2;
+// Part de la hauteur de l'image occupée par une tête (rayon en unités) vue par la caméra { position, cible, focale } (timeline : [x, y, h]).
+export function fractionTete(camera, tete, rayon = 4.9) {
+  const c = obj(camera);
+  if (!vec3(c.position) || !vec3(c.cible) || !vec3(tete) || !fini(c.focale)) return 0;
+  const dir = [c.cible[0] - c.position[0], c.cible[1] - c.position[1], c.cible[2] - c.position[2]];
+  const n = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const d = ((tete[0] - c.position[0]) * dir[0] + (tete[1] - c.position[1]) * dir[1] + (tete[2] - c.position[2]) * dir[2]) / n;
+  if (d <= 1) return 0;
+  // Champ vertical 2·atan(12 / focale) : demi-hauteur visible à la distance d = d · 12 / focale.
+  return rayon / ((d * 12) / c.focale);
+}
+// Niveau de chaque personnage : gros plan pour les MAX_GROS_PLANS plus grandes têtes au-dessus du seuil, normal sinon. fractions : { id: part }.
+export function choisirNiveaux(fractions, { seuil = SEUIL_GROS_PLAN, max = MAX_GROS_PLANS } = {}) {
+  const liste = Object.entries(obj(fractions)).filter(([, f]) => fini(f)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return Object.fromEntries(liste.map(([id, f], i) => [id, f >= seuil && i < max ? 'gros-plan' : 'normal']));
 }

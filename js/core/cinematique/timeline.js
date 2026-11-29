@@ -12,6 +12,10 @@ export const SOURCES_SONS = Object.freeze(['jeu', 'menu']);
 export const DEBLOCAGES = Object.freeze(['toujours', 'monde', 'manche']);
 export const TYPES_ZOMBIES = Object.freeze(['marcheur', 'petit', 'voute', 'grand']);
 export const PLACES_AVION = Object.freeze(['pilote', 'arriere']);
+// Lot 14b (partie C) : personnages de la cinématique (data/cinematique/persos.json) et visage des acteurs.
+export const PERSOS_CINE = Object.freeze(['pilote', 'camarade']);
+export const PEAUX = Object.freeze(['humain', 'zombie']);
+export const FONDU_DEFAUT = 0.15; // secondes entre deux mouvements (durations.blend de la copie)
 export const DUREE_PLAN_MAX = 60;
 const ID_PLAN = /^p\d{2}-[a-z0-9-]{1,40}$/;
 const ID_SIMPLE = /^[a-z0-9][a-z0-9-]{0,40}$/;
@@ -117,6 +121,8 @@ function validerActeurDef(id, a, erreurs, defs) {
   if (a.modele === 'arme' && typeof a.arme !== 'string') erreurs.push(`${ou} : arme attendue`);
   if (a.modele === 'bloc' && !(vec3(a.dimensions) && a.dimensions.every((v) => v > 0))) erreurs.push(`${ou} : dimensions [largeur, profondeur, hauteur] attendues`);
   if (a.modele === 'bloc' && (typeof a.libelle !== 'string' || !CLE_I18N.test(a.libelle))) erreurs.push(`${ou} : libelle (clé i18n) attendu`);
+  if ('cine' in a && (a.modele !== 'perso' || !PERSOS_CINE.includes(a.cine))) erreurs.push(`${ou} : cine parmi ${PERSOS_CINE.join(', ')} (personnage)`);
+  if ('visage' in a) validerVisage(a.visage, `${ou}.visage`, erreurs);
   if ('attache' in a) {
     const p = a.attache;
     if (!estObjet(p) || typeof p.parent !== 'string' || !PLACES_AVION.includes(p.place)) erreurs.push(`${ou} : attache { parent, place parmi ${PLACES_AVION.join(', ')} }`);
@@ -124,8 +130,20 @@ function validerActeurDef(id, a, erreurs, defs) {
   }
 }
 
-// → { ok, erreurs, valeur } ; valeur : copie normalisée (début de chaque plan, durée totale), null si une erreur.
-export function validerTimeline(json) {
+// Visage d'un acteur : { yeux (0 humains à 1 zombie), paupieres (0 à 1), expression, peau (humain | zombie) }, champs facultatifs.
+function validerVisage(v, ou, erreurs) {
+  if (!estObjet(v)) {
+    erreurs.push(`${ou} : objet attendu`);
+    return;
+  }
+  for (const c of ['yeux', 'paupieres']) if (c in v && !(fini(v[c]) && v[c] >= 0 && v[c] <= 1)) erreurs.push(`${ou}.${c} : de 0 à 1`);
+  if ('expression' in v && (typeof v.expression !== 'string' || !ID_SIMPLE.test(v.expression))) erreurs.push(`${ou}.expression`);
+  if ('peau' in v && !PEAUX.includes(v.peau)) erreurs.push(`${ou}.peau parmi ${PEAUX.join(', ')}`);
+}
+
+// → { ok, erreurs, valeur } ; valeur : copie normalisée (début de chaque plan, durée totale), null si une erreur. options.mouvements : noms des
+// gestes et poses de la cinématique (data/cinematique/poses.json) ; absent, un geste n'est vérifié que par sa forme.
+export function validerTimeline(json, { mouvements = null } = {}) {
   const erreurs = [];
   if (!estObjet(json)) return { ok: false, erreurs: ['timeline : objet attendu'], valeur: null };
   if (json.schema !== SCHEMA) erreurs.push(`timeline : schema ${SCHEMA} attendu`);
@@ -177,6 +195,13 @@ export function validerTimeline(json) {
         for (const c of ['cap', 'tangage', 'roulis', 'phase', 'vitesse']) if (c in k && !fini(k[c])) erreurs.push(`${o} : ${c} numérique`);
         if ('visible' in k && typeof k.visible !== 'boolean') erreurs.push(`${o} : visible booléen`);
         if ('pose' in k && (!poses || !poses.includes(k.pose))) erreurs.push(`${o} : pose inconnue pour ${def.modele} (${k.pose})`);
+        // Lot 14b (partie C) : geste ou pose de la cinématique, fondu, calques additifs, visage ; manche de l'avion.
+        if ('geste' in k && (!poses || typeof k.geste !== 'string' || !ID_SIMPLE.test(k.geste) || (Array.isArray(mouvements) && !mouvements.includes(k.geste)))) erreurs.push(`${o} : geste inconnu (${k.geste})`);
+        if ('geste' in k && 'pose' in k) erreurs.push(`${o} : geste ou pose, pas les deux`);
+        if ('fondu' in k && !(fini(k.fondu) && k.fondu >= 0 && k.fondu <= 5)) erreurs.push(`${o} : fondu de 0 à 5 s`);
+        if ('calques' in k && !(Array.isArray(k.calques) && k.calques.every((c) => estObjet(c) && typeof c.geste === 'string' && (!Array.isArray(mouvements) || mouvements.includes(c.geste)) && (!('poids' in c) || fini(c.poids))))) erreurs.push(`${o} : calques [{ geste, poids }]`);
+        if ('visage' in k) validerVisage(k.visage, `${o}.visage`, erreurs);
+        if ('manche' in k && (def.modele !== 'avion-intact' || !fini(k.manche))) erreurs.push(`${o} : manche (degrés) pour un avion`);
       });
       if (acteurs[id].length > 0 && !vec3(acteurs[id][0].position)) erreurs.push(`${ou}.acteurs.${id}[0] : la première clé donne la position`);
     }
@@ -201,7 +226,16 @@ export function validerTimeline(json) {
     const provisoire = Array.isArray(p.provisoire) ? p.provisoire : [];
     if (!provisoire.every((k) => typeof k === 'string' && CLE_I18N.test(k))) erreurs.push(`${ou}.provisoire : clés i18n`);
     const brume = estObjet(p.brume) && fini(p.brume.pres) && fini(p.brume.loin) ? { pres: p.brume.pres, loin: p.brume.loin, nappes: p.brume.nappes !== false } : brumeDefaut;
-    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
+    // Lot 14b (partie C) : traînée de fumée d'un avion (js/core/cinematique/fumee.js).
+    let fumee = null;
+    if (p.fumee !== undefined) {
+      const f = p.fumee;
+      const ok = estObjet(f) && defs[f.acteur]?.modele === 'avion-intact' && acteurs[f.acteur] && fini(f.debut) && f.debut >= 0 && f.debut <= d && fini(f.cadence) && f.cadence > 0 && f.cadence <= 30
+        && fini(f.vie) && f.vie > 0 && f.vie <= 6 && vec3(f.point) && fini(f.montee) && fini(f.ecart) && Array.isArray(f.taille) && f.taille.length === 2 && f.taille.every((v) => fini(v) && v > 0);
+      if (!ok) erreurs.push(`${ou}.fumee : { acteur (avion du plan), debut, cadence, vie, point, montee, ecart, taille [début, fin] }`);
+      else fumee = { acteur: f.acteur, debut: f.debut, cadence: f.cadence, vie: f.vie, point: [...f.point], montee: f.montee, ecart: f.ecart, taille: [...f.taille] };
+    }
+    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, fumee, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
     debut += d;
     return plan;
   }).filter(Boolean);
@@ -295,23 +329,10 @@ function cameraA(tl, plan, t, reduit) {
   return { position, cible, focale, mode };
 }
 
-function acteurA(def, id, cles, t, maxFigurants) {
+// Phase (cycles) d'une animation de la copie au temps t : une vitesse la fait avancer depuis la dernière phase donnée, sans saut aux clés qui ne
+// la redonnent pas ; sans vitesse, la phase va d'une clé à la suivante (gestes ponctuels : relevage, effondrement).
+function phaseA(cles, t) {
   const { k0, k1, u, mode } = segment(cles, t);
-  // Clés partielles : chaque valeur manquante reprend la dernière valeur connue avant elle.
-  const connue = (nom, k) => {
-    for (let i = cles.indexOf(k); i >= 0; i -= 1) if (nom in cles[i]) return cles[i][nom];
-    return undefined;
-  };
-  const v0 = (nom, d) => connue(nom, k0) ?? d;
-  const v1 = (nom, d) => connue(nom, k1) ?? d;
-  const position = lerp3(v0('position', [0, 0, 0]), v1('position', [0, 0, 0]), u);
-  const cap0 = v0('cap', 0);
-  const cap = cap0 + ecartAngle(cap0, v1('cap', cap0)) * u;
-  const tangage = lerp(v0('tangage', 0), v1('tangage', 0), u);
-  const roulis = lerp(v0('roulis', 0), v1('roulis', 0), u);
-  const pose = v0('pose', def.modele === 'zombie' ? 'attente' : def.modele === 'perso' ? 'repos' : null);
-  // Phase (cycles) : une vitesse la fait avancer depuis la dernière phase donnée, sans saut aux clés qui ne la redonnent pas ; sans vitesse,
-  // la phase va d'une clé à la suivante (gestes ponctuels : relevage, effondrement).
   let phase = 0;
   let tRef = 0;
   let vitesse = null;
@@ -328,9 +349,96 @@ function acteurA(def, id, cles, t, maxFigurants) {
   }
   if (fini(vitesse)) phase += vitesse * Math.max(0, t - tRef);
   else if (mode !== 'coupe' && 'phase' in k1 && k1 !== k0) phase = lerp(phase, k1.phase, u);
+  return phase;
+}
+
+// Mouvement d'une clé : { geste } (cinématique) ou { pose } (copie), sinon null.
+const mouvementDe = (k) => (typeof k?.geste === 'string' ? { geste: k.geste } : typeof k?.pose === 'string' ? { pose: k.pose } : null);
+// Lot 14b (partie C) : mouvement en cours au temps t (clé qui l'a donné, temps écoulé depuis), mouvement précédent pour le fondu, calques
+// additifs, visage interpolé. Tout se calcule depuis les clés : même t → même état, sans mémoire de l'image précédente.
+function mouvementA(def, cles, t) {
+  const { k0 } = segment(cles, t);
+  const i0 = t < cles[0].t ? -1 : cles.indexOf(k0);
+  let ia = -1;
+  for (let i = i0; i >= 0; i -= 1) if (mouvementDe(cles[i])) {
+    ia = i;
+    break;
+  }
+  const defaut = def.modele === 'zombie' ? { pose: 'attente' } : { pose: 'repos' };
+  const actif = ia >= 0 ? mouvementDe(cles[ia]) : defaut;
+  const tA = ia >= 0 ? cles[ia].t : 0;
+  const m = { ...actif, phase: phaseA(cles, t), depuis: Math.max(0, t - tA), cle: Math.max(0, ia) };
+  let ip = -1;
+  for (let i = ia - 1; i >= 0; i -= 1) if (mouvementDe(cles[i])) {
+    ip = i;
+    break;
+  }
+  const fondu = ia >= 0 && fini(cles[ia].fondu) ? cles[ia].fondu : FONDU_DEFAUT;
+  let precedent = null;
+  let k = 1;
+  if (ip >= 0 && fondu > 0 && t - tA < fondu) {
+    precedent = { ...mouvementDe(cles[ip]), phase: phaseA(cles, Math.max(cles[ip].t, tA - 1e-6)), depuis: Math.max(0, tA - cles[ip].t), cle: ip };
+    k = borne((t - tA) / fondu, 0, 1);
+  }
+  // Calques : liste de la dernière clé qui en donne, temps écoulé depuis cette clé.
+  let calques = [];
+  for (let i = i0; i >= 0; i -= 1) if (Array.isArray(cles[i].calques)) {
+    calques = cles[i].calques.map((c) => ({ geste: c.geste, poids: fini(c.poids) ? c.poids : 1, depuis: Math.max(0, t - cles[i].t) }));
+    break;
+  }
+  return { ...m, precedent, fondu: k, calques };
+}
+// Mouvement réduit : les yeux et les paupières passent d'une clé à l'autre en coupe franche (aucun fondu).
+function visageA(def, cles, t, reduit = false) {
+  const { k0, k1, u } = segment(cles, t);
+  const base = estObjet(def.visage) ? def.visage : {};
+  const connu = (nom, k) => {
+    for (let i = cles.indexOf(k); i >= 0; i -= 1) if (estObjet(cles[i].visage) && nom in cles[i].visage) return cles[i].visage[nom];
+    return base[nom];
+  };
+  const num = (nom, d) => {
+    const a = connu(nom, k0) ?? d;
+    const b = connu(nom, k1) ?? a;
+    if (t < cles[0].t) return a;
+    return reduit ? (u > 0 ? b : a) : lerp(a, b, u);
+  };
+  return { yeux: num('yeux', 0), paupieres: num('paupieres', 0), expression: connu('expression', k0) ?? 'neutre', peau: connu('peau', k0) ?? 'humain' };
+}
+
+function acteurA(def, id, cles, t, maxFigurants, reduit = false) {
+  const { k0, k1, u, mode } = segment(cles, t);
+  // Clés partielles : chaque valeur manquante reprend la dernière valeur connue avant elle.
+  const connue = (nom, k) => {
+    for (let i = cles.indexOf(k); i >= 0; i -= 1) if (nom in cles[i]) return cles[i][nom];
+    return undefined;
+  };
+  const v0 = (nom, d) => connue(nom, k0) ?? d;
+  const v1 = (nom, d) => connue(nom, k1) ?? d;
+  const position = lerp3(v0('position', [0, 0, 0]), v1('position', [0, 0, 0]), u);
+  const cap0 = v0('cap', 0);
+  const cap = cap0 + ecartAngle(cap0, v1('cap', cap0)) * u;
+  const tangage = lerp(v0('tangage', 0), v1('tangage', 0), u);
+  const roulis = lerp(v0('roulis', 0), v1('roulis', 0), u);
+  const pose = v0('pose', def.modele === 'zombie' ? 'attente' : def.modele === 'perso' ? 'repos' : null);
+  const phase = phaseA(cles, t);
   const figurantCache = Number.isInteger(def.figurant) && Number.isInteger(maxFigurants) && def.figurant >= maxFigurants;
   const visible = v0('visible', true) && !figurantCache;
-  return { id, ...def, position, cap: ((cap % 360) + 360) % 360, tangage, roulis, pose, phase, visible };
+  const out = { id, ...def, position, cap: ((cap % 360) + 360) % 360, tangage, roulis, pose, phase, visible };
+  if (def.modele === 'avion-intact') out.manche = mode === 'coupe' ? v0('manche', 0) : lerp(v0('manche', 0), v1('manche', v0('manche', 0)), u);
+  if (def.modele === 'perso' || def.modele === 'zombie') {
+    const m = mouvementA(def, cles, t);
+    Object.assign(out, { geste: m.geste ?? null, depuis: m.depuis, cle: m.cle, precedent: m.precedent, fondu: m.fondu, calques: m.calques, visage: visageA(def, cles, t, reduit) });
+    if (!m.geste) out.pose = m.pose;
+  }
+  return out;
+}
+
+// État d'un acteur d'un plan au temps du plan (t de 0 à la durée du plan) ; null si l'acteur n'est pas dans le plan.
+export function acteurPlanA(tl, i, id, tPlan) {
+  const plan = tl?.plans?.[i];
+  const cles = plan?.acteurs?.[id];
+  if (!cles) return null;
+  return acteurA(tl.acteurs[id], id, cles, borne(fini(tPlan) ? tPlan : 0, 0, plan.duree), null);
 }
 
 // État complet au temps t. options : { reduit (mouvement réduit), maxFigurants (préréglage) }.
@@ -340,7 +448,7 @@ export function etatA(tl, t, { reduit = false, maxFigurants = null } = {}) {
   const plan = tl.plans[i];
   const tg = borne(fini(t) ? t : 0, 0, dureeTotale(tl));
   const tl0 = borne(tg - plan.debut, 0, plan.duree);
-  const acteurs = Object.entries(plan.acteurs).map(([id, cles]) => acteurA(tl.acteurs[id], id, cles, tl0, maxFigurants));
+  const acteurs = Object.entries(plan.acteurs).map(([id, cles]) => acteurA(tl.acteurs[id], id, cles, tl0, maxFigurants, reduit));
   const fen = segment(plan.fenetre.length ? plan.fenetre : [{ t: 0, planches: tl.fenetreDefaut.planches }], tl0);
   const rep0 = fini(fen.k0.reparation) ? fen.k0.reparation : 0;
   const rep1 = fini(fen.k1.reparation) ? fen.k1.reparation : rep0;

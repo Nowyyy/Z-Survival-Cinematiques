@@ -824,3 +824,44 @@ Page technique **`planche-visages.html`** (`noindex`, chemins relatifs, mêmes r
   - paupières cachées quand elles sont ouvertes (les avatars n'en ont pas) ; le zombie garde les yeux grands ouverts (`paupieresZombie` : 0) ;
   - visage minimal du niveau normal aligné sur le même dessin (points, sourire ; yeux luisants et bouche ouverte du zombie).
   - Triangles en gros plan : pilote 2 444, camarade 2 688 (≤ 3 000). `visages-choix.json` vaut `A` ; B et C restent sur la planche pour comparaison.
+
+### 13.11 Partie C — cockpit, plans 2 à 4 (réalisée)
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/poses.js` | Pur. Poses nommées (héritage `depuis`, miroir gauche → droite, mains par cinématique inverse : `mainVers`, `poignet`), gestes (`poseGeste` : clés, boucle, additif, bruit par `rng.js`, nul en mouvement réduit), `poseActeur` (mouvement, fondu, calques, mains remises sur leurs cibles, visage, peau), `erreursGestes`, `nomsMouvements`, `mainsActives`. |
+| `js/core/cinematique/fumee.js` | Pur. `bouffees(tl, plan, t)` : traînée de fumée d'un avion (naissance à cadence fixe au point d'émission, puis l'air recule à la vitesse du plateau), `pointAvion`. |
+| `js/core/cinematique/timeline.js` | Clés d'acteur `geste`, `fondu`, `calques`, `visage` ; `manche` de l'avion ; champ de plan `fumee` ; acteurs `cine` (pilote, camarade) et `visage` par défaut ; `acteurPlanA`. Même t → même état (mouvement en cours, précédent et fondu calculés depuis les clés). Mouvement réduit : yeux et paupières en coupe franche. |
+| `js/core/cinematique/visages.js` | `fractionTete` (part de la hauteur de l'image occupée par une tête) et `choisirNiveaux` (seuil 5 %, au plus 2 gros plans). |
+| `js/core/cinematique/avion.js` | Places sur l'assise des sièges (racine à 0,2 m du dossier) ; manche à part (pied, pivot vers l'avant, `poigneeManche`) ; manette des gaz (bloc gris). |
+| `data/cinematique/poses.json` | Poses `assis`, `assis-commandes`, `assis-bandage`, `assis-affaisse`, `affaisse-crispe`, `assis-zombie`, `bond`, `agrippe`, `agrippe-mord`, `repousse`, `repousse-fort`, `pousse` ; gestes `pilotage` et `respiration-difficile` (calques), `tete-tombe`, `spasme`, `redresse-zombie`, `bond-cockpit`, `lutte-camarade`, `lutte-pilote`, `pousse-manche`. |
+| `js/cinematique-page/persos-cine.js` | Chargement et validation des données, usine de personnages (kits de la copie, variantes, atlas du gros plan, yeux de zombie, peau), partagée par la planche et la cinématique. |
+| `js/cinematique-page/acteurs.js` | Pilote et camarade de la cinématique dans **tous les plans** (deux exemplaires chacun : gros plan et normal), niveau décidé par segment de caméra, cibles des mains (manche, manette, épaules du pilote), manche de l'avion ; zombies du jeu inchangés. |
+| `js/cinematique-page/vol.js` | Traînée de fumée (points, `--game-smoke`, 1 appel). |
+
+- **Plans 1 et 2** : pilote assis aux commandes, main droite au manche, main gauche à la manette (cinématique inverse, écart mesuré : moins de 0,01 unité), calque de pilotage (regard et poignet) ; camarade assis, main droite sur le bandage de son avant-bras gauche, respiration difficile (calque irrégulier), expression de douleur, paupières lourdes.
+- **Plan 3** : tête qui tombe (1 s), silence (paupières closes, plus de respiration), spasme à 3,2 s (bruit, doigts crispés, peau pâle à cet instant, secousse de caméra coupée en mouvement réduit), redressement et yeux qui changent de 3,4 à 4 s (coupe franche en mouvement réduit).
+  - **Changement de cadrage** : de face (0 à 1 s), de profil au-dessus du rebord pendant la chute et le spasme (1 à 3,4 s), de face pour le regard du zombie (3,4 à 5 s). Les cadrages d'origine visaient des personnages debout.
+- **Plan 4** : le camarade bondit du siège arrière (0,6 s) et agrippe les épaules du pilote, puis lutte en essayant de mordre ; le pilote se retourne et le repousse de la main gauche, la droite au manche ; à 2,6 s il est poussé en avant et le manche part à 24° (2,8 à 3 s) ; vue extérieure : piqué avec la traînée de fumée (dès 2,9 s, 30 bouffées par seconde, 2,1 s de vie).
+- **Visages** : visage retenu (A, celui du menu) dans tous les plans ; gros plan ou normal par segment de caméra (8 instants entre deux clés : le niveau ne change qu'à une clé ou à une coupe). Le camarade du sol (plans 5 à 12) est le zombie : peau pâle, yeux luisants.
+- **Retiré** : le bloc gris du bandage (acteur `bandage`), remplacé par la pièce du camarade. Les poses du sol (plans 5 à 12) restent celles de la copie, appliquées par le poseur (partie D et E).
+- **Durées** : inchangées (76,5 s).
+- **Mesures** (Chromium sans carte graphique, 667 × 375 ; maximum de 6 instants par plan) :
+
+  | Plan | Élevé : appels / triangles | Moyen : appels / triangles |
+  |---|---|---|
+  | 1 | 14 / 5 508 | 14 / 2 932 |
+  | 2 | 10 / 6 024 | 10 / 6 024 |
+  | 3 | 10 / 6 024 | 10 / 6 024 |
+  | 4 | 15 / 6 140 | 15 / 6 140 |
+  | 5 à 8 | 30 à 45 / 13 121 à 18 111 | 24 à 39 / 14 765 à 19 895 |
+  | 9 | 50 / 30 723 | 54 / 26 111 |
+  | 10 à 12 | 39 à 44 / 17 571 à 18 625 | 31 à 36 / 17 903 à 19 781 |
+
+  Les gros plans coûtent autant au Moyen qu'en Élevé (même atlas, même modèle) : le plafond reste loin (400 appels, 60 000 triangles). Le plus lourd reste le plan 9.
+- **Limites affichées dans la page** : plans 2 à 4 : intérieur du cockpit, manche et manette en blocs gris ; son du moteur provisoire. Plans au sol : le camarade a la recette zombie et le visage du menu, mais encore les poses du joueur (partie D).
+- **Limites connues** :
+  - les cadrages des plans 3 et 4 sont refaits pour des personnages assis, à revoir sur téléphone ;
+  - la main droite du pilote s'écarte un peu du manche quand il se retourne (bras tendu : environ 1,5 unité, 4 cm) ;
+  - pas de lumière du feu ni de cockpit éclairé : lumières du plateau de vol inchangées ;
+  - glissement des pieds sans objet dans ces plans (personnages assis).
+- **Tests** : `tests/unit/poses.test.js` (données, héritage et miroir, mains au manche et au bandage, déterminisme et bruit nul en mouvement réduit, fondu, calques, visage, timeline des plans 2 à 4, mouvement réduit des yeux, fumée, bascule de niveau) ; `tests/e2e/cinematique.spec.js` (niveaux des visages, main au manche, peau du camarade, manche, fumée, budgets, déterminisme).

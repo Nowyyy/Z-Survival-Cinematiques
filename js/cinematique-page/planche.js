@@ -7,23 +7,18 @@
 import * as THREE from 'three';
 import { translate } from '../i18n.js';
 import { pageSearch } from '../menu/adresse.js';
-import { createV2Kit } from '../game/character-v2.js';
 import { createTokenLookup, readPalette } from '../game/palette.js';
-import { slotsWithEpoch } from '../core/persos-variants.js';
-import { poseAt, rigOf } from '../core/pose-v2.js';
-import { lireCorps, rigCorps } from '../core/gabarit.js';
-import { createPersoTexture, persoSpec } from '../core/texgen-persos.js';
+import { poseAt } from '../core/pose-v2.js';
 import { levelOf } from '../core/blood.js';
-import { VARIANTES_VISAGE, etatTransition, fusionnerPoses, lireChoixVisage, poseNommee, poseVisage, prise, squeletteCine, validerPoses, validerVisages } from '../core/cinematique/visages.js';
-import { NIVEAUX_PERSO, ajouterVariantes, indiceTenue, validerPersos, variantePerso } from '../core/cinematique/persos.js';
-import { creerPoseur } from './poseur.js';
+import { VARIANTES_VISAGE, etatTransition, fusionnerPoses, poseNommee, poseVisage, prise } from '../core/cinematique/visages.js';
+import { NIVEAUX_PERSO } from '../core/cinematique/persos.js';
+import { chargerDonneesCine, creerUsine } from './persos-cine.js';
 
 const query = new URLSearchParams(pageSearch());
 const testMode = query.get('test') === '1';
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
 const json = (chemin) => fetch(chemin).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${chemin} : ${r.status}`))));
-const jsonFacultatif = (chemin) => fetch(chemin).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const fmt = (text, params) => String(text).replace(/\{(\w+)\}/g, (_, k) => String(params?.[k] ?? ''));
 const n1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
 const erreurs = [];
@@ -66,40 +61,15 @@ try {
 }
 
 async function demarrer() {
-  const [characters, posesJeu, epoque, zombieVariants, posesCineBrut, visagesBrut, persosBrut, choixBrut] = await Promise.all([
-    json('data/game/characters-v2.json'), json('data/game/poses-v2.json'), json('data/game/persos-epoque.json'), json('data/game/zombie-variants.json'),
-    json('data/cinematique/poses.json'), json('data/cinematique/visages.json'), json('data/cinematique/persos.json'), jsonFacultatif('data/cinematique/visages-choix.json'),
-  ]);
-  const vp = validerPoses(posesCineBrut, posesJeu.skeletons);
-  if (!vp.ok) throw new Error(vp.erreurs.slice(0, 3).join(' ; '));
-  const posesCine = vp.valeur;
-  const skeletons = squeletteCine(posesJeu.skeletons, posesCine);
-  const idSquelette = posesCine.squelette.id;
-  const vv = validerVisages(visagesBrut, skeletons[idSquelette].joints.map((j) => j.id));
-  if (!vv.ok) throw new Error(vv.erreurs.slice(0, 3).join(' ; '));
-  const slotsEpoque = slotsWithEpoch(characters.slots, epoque);
-  const vpe = validerPersos(persosBrut, slotsEpoque);
-  if (!vpe.ok) throw new Error(vpe.erreurs.slice(0, 3).join(' ; '));
-  const choix = lireChoixVisage(choixBrut);
+  const D = await chargerDonneesCine();
+  const { posesJeu, posesCine, choix } = D;
   const sang = levelOf(query.get('sang') ?? '1') !== '0';
   $('planche-retenu').textContent = t('dev.planche.retenu', { v: choix });
-
-  // Toutes les variantes de la planche (2 personnages × gros plan A, B, C + normal riche et simple), données une fois au kit.
-  const variantes = new Map();
-  for (const id of ['pilote', 'camarade']) {
-    for (const niveau of NIVEAUX_PERSO) {
-      for (const v of niveau === 'gros-plan' ? VARIANTES_VISAGE : ['A']) {
-        const x = variantePerso({ slots: slotsEpoque, persos: vpe.valeur, visages: vv.valeur, id, niveau, variante: v, sang, squelette: idSquelette });
-        variantes.set(`${id}:${niveau}:${v}`, x);
-      }
-    }
-  }
-  const slots = ajouterVariantes(slotsEpoque, [...variantes.values()]);
-  const zombieIds = zombieVariants.zombie.variants.map((v) => v.id);
   const lookup = createTokenLookup();
   const palette = readPalette();
-  const corps = lireCorps(characters.corps);
-  const kit = createV2Kit({ characters: { ...characters, slots }, poses: { ...posesJeu, skeletons }, lookup, hit: palette.hit, zombieIds, seed: 1942, wear: () => 0, sansPistolet: true });
+  // Toutes les variantes de la planche (2 personnages × gros plan A, B, C + normal riche et simple), données une fois au kit.
+  const variantes = ['pilote', 'camarade'].flatMap((id) => NIVEAUX_PERSO.flatMap((niveau) => (niveau === 'gros-plan' ? VARIANTES_VISAGE : ['A']).map((variante) => ({ id, niveau, variante }))));
+  const usine = creerUsine({ donnees: D, lookup, palette, variantes, sang, seed: 1942 });
   const couleur = (jeton) => {
     const rgb = lookup(jeton) ?? [128, 128, 128];
     return new THREE.Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
@@ -135,55 +105,18 @@ async function demarrer() {
   for (const l of Object.values(lumieres)) scene.add(l.groupe);
 
   // Personnages créés à la demande : clé rôle:niveau:variante (le camarade humain et le camarade zombie sont deux exemplaires de la même variante).
-  const sangRgb = [lookup('--sang-frais'), lookup('--sang-sec')];
-  const matYeux = new THREE.MeshBasicMaterial({ color: couleur('--perso-yeux') });
-  const textures = new Map();
   const persos = new Map();
-  function textureGrosPlan(emplacement, zombie) {
-    if (textures.has(emplacement)) return textures.get(emplacement);
-    // Atlas de 256 px par tuile : joueur 256 en une tuile, zombie 512 en 2 × 2 tuiles (même disposition relative que l'atlas du kit).
-    const spec = persoSpec({ size: zombie ? 512 : 256, tiles: zombie ? 2 : 1, seed: 11 + slots.findIndex((s) => s.id === emplacement) * 17, blood: sangRgb, epoque: true });
-    const img = createPersoTexture(spec);
-    const tex = new THREE.DataTexture(new Uint8Array(img.data.buffer), img.width, img.height, THREE.RGBAFormat);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.generateMipmaps = true;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.needsUpdate = true;
-    const m = { mat: new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }), octets: img.bytes };
-    textures.set(emplacement, m);
-    return m;
-  }
   function personnage(role, niveau, variante) {
     const id = role === 'pilote' ? 'pilote' : 'camarade';
-    const cle = `${role}:${niveau}:${niveau === 'gros-plan' ? variante : 'A'}`;
+    const v = niveau === 'gros-plan' ? variante : 'A';
+    const cle = `${role}:${niveau}:${v}`;
     if (persos.has(cle)) return persos.get(cle);
-    const x = variantes.get(`${id}:${niveau}:${niveau === 'gros-plan' ? variante : 'A'}`);
-    const zombie = x.variante.kind === 'zombie';
-    const tenue = zombie ? indiceTenue(x.variante, 'humain') : indiceTenue(x.variante, vpe.valeur.persos.pilote.tenue);
-    const perso = kit.create(zombie ? 'zombie' : 'player', zombie ? Math.max(0, zombieIds.indexOf(x.emplacement)) : 0, { choice: x.variante.id, outfit: tenue, wear: 0 });
-    const res = kit.resolved(x.emplacement, x.variante.id, tenue, 0);
-    const rig = rigCorps(rigOf(res, skeletons), corps);
-    const p = { cle, role, id, niveau, variante: x.variante.cine.variante, perso, rig, zombie, poseur: creerPoseur(perso, corps), peau: 'humain', tenues: { humain: tenue, zombie: indiceTenue(x.variante, 'zombie') }, grosPlan: niveau === 'gros-plan' ? textureGrosPlan(x.emplacement, zombie) : null };
-    habiller(p);
-    perso.root.visible = false;
-    scene.add(perso.root);
+    const p = usine.instance(id, niveau, v);
+    Object.assign(p, { cle, role });
+    p.root.visible = false;
+    scene.add(p.root);
     persos.set(cle, p);
     return p;
-  }
-  // Matières : atlas de 256 px au gros plan ; yeux de zombie en --perso-yeux (matière glow propre au camarade). setOutfit du kit les remet.
-  function habiller(p) {
-    const actuelle = p.perso.body.material;
-    const liste = Array.isArray(actuelle) ? [...actuelle] : [actuelle];
-    if (p.grosPlan) liste[0] = p.grosPlan.mat;
-    if (p.zombie && liste.length > 1) liste[1] = matYeux;
-    p.perso.body.material = liste.length === 1 ? liste[0] : liste;
-  }
-  function peau(p, quelle) {
-    if (!p.zombie || p.peau === quelle) return;
-    p.peau = quelle;
-    p.perso.setOutfit(p.tenues[quelle], 0);
-    habiller(p);
   }
 
   // ---------- réglages ----------
@@ -283,7 +216,7 @@ async function demarrer() {
     montres = voulus.map((v, i) => {
       const p = personnage(v.role, reglages.niveau, v.variante);
       const cam = p.role === 'pilote' ? null : etatCamarade(p.role);
-      peau(p, cam ? cam.peau : 'humain');
+      p.peau(cam ? cam.peau : 'humain');
       // Pose : animation de la copie (repos du joueur, attente du zombie ; respiration figée en mouvement réduit), prise des mains, visage.
       // Vue des mains : bras tendus vers la caméra (pose « planche-mains »), mains écartées, pour les trois personnages.
       const fixe = reglages.vue === 'mains' ? poseNommee(posesCine, 'planche-mains') : null;
@@ -292,7 +225,7 @@ async function demarrer() {
       const base = poseAt(rig, fixe ? fixe.base : zombieDebout ? 'attente' : 'repos', reduit ? 0 : tReel / 3, {}, posesJeu);
       const visage = poseVisage(posesCine, cam ? { ...cam, zombie: true } : { expression: 'neutre' });
       p.poseur.poser(fusionnerPoses(base, fixe ? { angles: fixe.angles } : null, { angles: prise(posesCine, reglages.prise) }, visage));
-      const root = p.perso.root;
+      const root = p.root;
       root.visible = true;
       root.position.set((i - (voulus.length - 1) / 2) * cadre.ecart, 0, 0);
       root.rotation.y = ((reglages.rotation ? tReel * 0.6 : 0) + (reglages.angle * Math.PI) / 180) % (Math.PI * 2);
@@ -373,8 +306,8 @@ async function demarrer() {
     const etat = () => ({
       pret: true, erreur: null, erreurs: [...erreurs], reduit, choix, sang, reglages: { ...reglages }, transition: transition ? { t: tReel - transition.debut } : null,
       render: { calls: mesure.calls, triangles: mesure.triangles, max: { ...mesure.max } },
-      persos: montres.map(({ p, cam }) => ({ cle: p.cle, role: p.role, niveau: p.niveau, variante: p.variante, triangles: p.perso.readPose().triangles, peau: p.peau, tenue: p.perso.outfit, yeux: cam ? cam.yeux : 0, paupieres: cam ? cam.paupieres : 0, angle: p.perso.root.rotation.y, echelles: Object.fromEntries(['eyeL', 'eyeZL', 'zombie'].map((id) => [id, p.poseur.os.find((b) => b.name === id)?.scale.x ?? null])) })),
-      textures: [...textures.values()].reduce((s, x) => s + x.octets, 0) + kit.textureBytes(),
+      persos: montres.map(({ p, cam }) => ({ cle: p.cle, role: p.role, niveau: p.niveau, variante: p.variante, triangles: p.perso.readPose().triangles, peau: p.peauActuelle, tenue: p.perso.outfit, yeux: cam ? cam.yeux : 0, paupieres: cam ? cam.paupieres : 0, angle: p.perso.root.rotation.y, echelles: Object.fromEntries(['eyeL', 'eyeZL', 'zombie'].map((id) => [id, p.poseur.os.find((b) => b.name === id)?.scale.x ?? null])) })),
+      textures: usine.octetsTextures(),
     });
     window.__zsPlanche = {
       getState: etat,

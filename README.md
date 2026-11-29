@@ -21,7 +21,7 @@ Cinématiques du jeu [Z-Survival](https://github.com/Nowyyy/Z-Survival), dévelo
 | Copie figée du jeu | Les fichiers listés dans `jeu-source.json`, pris au commit indiqué de Z-Survival. **Jamais modifiés ici.** |
 | Mettre à jour la copie | `node scripts/copie-jeu.mjs <chemin de Z-Survival> [commit]` (option `--ajouter a,b` pour de nouveaux fichiers). |
 | Pages | `cinematique.html`, `planche-visages.html`, `css/cinematique.css`, `js/cinematique-page/` |
-| Logique pure | `js/core/cinematique/` (timeline, P-51 intact, visages, personnages) |
+| Logique pure | `js/core/cinematique/` (timeline, P-51 intact, visages, personnages, poses et gestes, fumée) |
 | Données | `data/cinematique/` (catalogue `index.json`, timeline `niveau-1.json`, squelette étendu et prises `poses.json`, visages `visages.json`, personnages `persos.json`, choix `visages-choix.json`) |
 | Textes | `data/i18n/cinematique.json` |
 | Jetons de couleur | `css/cinematique-jetons.css` |

@@ -74,6 +74,40 @@ test('cinématique du niveau 1 : la page s\'ouvre, ?test=1 va à un temps donné
   expect(suivi.problemes).toEqual([]);
 });
 
+test('cockpit (lot 14b-C) : visages du menu, gros plan selon la taille de la tête, mains au manche, peau pâle au spasme, manche en avant, fumée', async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
+  const suivi = { externes: [], problemes: [] };
+  await ouvrir(page, baseURL, suivi);
+  const aller = (x) => page.evaluate((t) => window.__zsCine.aller(t), x);
+  // Plan 1 : l'avion de loin, visages au niveau normal ; plan 2 : gros plans (au plus deux), main droite du pilote au manche.
+  const p1 = await aller(3);
+  expect(p1.cine.visage).toBe('A');
+  expect(p1.cine.niveaux).toEqual({ 'pilote-vol': 'normal', 'camarade-vol': 'normal' });
+  const p2 = await aller(8);
+  expect(Object.values(p2.cine.niveaux).filter((n) => n === 'gros-plan').length).toBeLessThanOrEqual(2);
+  expect(p2.cine.niveaux['camarade-vol']).toBe('gros-plan');
+  expect(p2.cine.mainManche).toBeLessThan(0.5);
+  expect(p2.cine.peau['camarade-vol']).toBe('humain');
+  // Plan 3 : peau humaine avant le spasme, pâle après ; plan 4 : manche poussé, fumée du piqué.
+  expect((await aller(14.5)).cine.peau['camarade-vol']).toBe('humain');
+  expect((await aller(16.5)).cine.peau['camarade-vol']).toBe('zombie');
+  const p4 = await aller(21.5);
+  expect(p4.cine.manche).toBe(24);
+  expect(p4.cine.fumee).toBeGreaterThan(10);
+  expect(p4.cine.mainManche).toBeLessThan(3);
+  // Au sol : le camarade est zombie (peau pâle), visages intégrés.
+  const p8 = await aller(45);
+  expect(p8.cine.peau.camarade).toBe('zombie');
+  for (const s of [p1, p2, p4, p8]) {
+    expect(s.render.calls).toBeLessThanOrEqual(400);
+    expect(s.render.triangles).toBeLessThanOrEqual(60_000);
+  }
+  // Déterministe : même temps, mêmes têtes.
+  expect((await aller(16.5)).cine.tetes).toEqual((await aller(16.5)).cine.tetes);
+  expect(suivi.externes).toEqual([]);
+  expect(suivi.problemes).toEqual([]);
+});
+
 test('cinématique : axe sans violation (commandes visibles, puis masquées)', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const suivi = { externes: [], problemes: [] };

@@ -10,6 +10,9 @@ import { createTextureData } from '../core/texgen.js';
 import { PRESET_IDS, parseGraphics, settingsFor } from '../core/graphics.js';
 import { debutPlan, etatA, planPrecedent, planSuivant, sonsEntre, validerCatalogue, validerTimeline } from '../core/cinematique/timeline.js';
 import { createTokenLookup, readPalette } from '../game/palette.js';
+import { levelOf } from '../core/blood.js';
+import { nomsMouvements } from '../core/cinematique/poses.js';
+import { chargerDonneesCine } from './persos-cine.js';
 import { creerCarte } from './carte.js';
 import { creerVol } from './vol.js';
 import { creerActeurs } from './acteurs.js';
@@ -56,7 +59,9 @@ async function demarrer() {
   const liste = catalogue.valeur.cinematiques;
   // Fichier de la timeline : « <id>.json » (imposé par validerCatalogue ; forme littérale pour l'empreinte ?v= du site construit).
   const choisie = liste.find((c) => c.id === query.get('cine')) ?? liste[0];
-  const lu = validerTimeline(await json(`data/cinematique/${choisie.id}.json`));
+  // Personnages de la cinématique (lot 14b) : données chargées d'abord, les gestes de la timeline y sont vérifiés.
+  const donnees = await chargerDonneesCine();
+  const lu = validerTimeline(await json(`data/cinematique/${choisie.id}.json`), { mouvements: nomsMouvements(donnees.posesCine) });
   if (!lu.ok) throw new Error(lu.erreurs.slice(0, 3).join(' ; '));
   const tl = lu.valeur;
   const presetParam = query.get('gfx');
@@ -79,8 +84,8 @@ async function demarrer() {
   const palette = readPalette();
   const lookup = createTokenLookup();
   const carte = await creerCarte({ renderer, settings, palette, lookup, reduit, onProgress: (p) => dire(t('dev.cinematique.chargement', { pct: Math.round(p * 90) })) });
-  const vol = creerVol({ textures: carte.textures, lookup });
-  const acteurs = await creerActeurs({ timeline: tl, settings, palette, lookup, scenes: { vol: vol.scene, carte: carte.scene }, render: carte.render, reduit });
+  const vol = creerVol({ textures: carte.textures, lookup, timeline: tl, renderer });
+  const acteurs = await creerActeurs({ timeline: tl, settings, palette, lookup, scenes: { vol: vol.scene, carte: carte.scene }, render: carte.render, reduit, donnees, maxFigurants, sang: levelOf(query.get('sang') ?? '1') !== '0' });
   const sons = creerSons({ timeline: tl, search });
   const grain = creerGrain(lookup, tl.graine);
   const camera = new THREE.PerspectiveCamera(40, 1, 2, 40000);
@@ -272,6 +277,7 @@ async function demarrer() {
       acteurs: dernier ? dernier.acteurs.filter((a) => a.visible).map((a) => a.id) : [],
       noir: dernier?.noir ?? 0, feu: dernier?.feu ?? 0, epave: carte.stats().epave, fenetre: dernier ? { ...dernier.fenetre } : null, camera: dernier ? { ...dernier.camera } : null,
       sons: sons.etat(),
+      cine: { niveaux: { ...acteurs.mesure.niveaux }, peau: { ...acteurs.mesure.peau }, tetes: { ...acteurs.mesure.tetes }, mainManche: acteurs.mesure.mainManche, manche: acteurs.mesure.manche, fumee: vol.mesure.fumee, visage: donnees.choix },
     });
     window.__zsCine = {
       getState: etat,

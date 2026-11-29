@@ -1,5 +1,5 @@
 {
-  "_provisoire": "Lot 14a : animatique du niveau 1 (Docs/ref/cinematique.md). Durées, cadrages, positions et sons provisoires ; poses existantes seulement ; sons : sounds.json et, pour le crash, sons du menu (P10). Coordonnées [x, y, h] : x, y du jeu (plateau de vol : repère propre), h hauteur ; cap en degrés (0 = est, 90 = sud).",
+  "_provisoire": "Lot 14a, puis 14b : timeline du niveau 1 (Docs/ref/cinematique.md). Durées, cadrages, positions et sons provisoires ; lot 14b (partie C) : personnages de la cinématique (cine : pilote, camarade ; visages du menu), gestes et poses de data/cinematique/poses.json (geste, fondu, calques, visage), manche de l'avion, fumée du piqué ; sons : sounds.json et, pour le crash, sons du menu (P10). Coordonnées [x, y, h] : x, y du jeu (plateau de vol : repère propre), h hauteur ; cap en degrés (0 = est, 90 = sud).",
   "schema": 1,
   "id": "niveau-1",
   "graine": 1942,
@@ -42,7 +42,8 @@
       "attache": {
         "parent": "avion-vol",
         "place": "pilote"
-      }
+      },
+      "cine": "pilote"
     },
     "camarade-vol": {
       "modele": "perso",
@@ -53,19 +54,13 @@
       "attache": {
         "parent": "avion-vol",
         "place": "arriere"
-      }
-    },
-    "bandage": {
-      "modele": "bloc",
-      "dimensions": [
-        5,
-        5,
-        8
-      ],
-      "libelle": "dev.cinematique.bloc.bandage",
-      "attache": {
-        "parent": "avion-vol",
-        "place": "arriere"
+      },
+      "cine": "camarade",
+      "visage": {
+        "yeux": 0,
+        "paupieres": 0.25,
+        "expression": "douleur",
+        "peau": "humain"
       }
     },
     "pilote": {
@@ -73,21 +68,30 @@
       "variante": "epoque-A",
       "tenue": "standard",
       "lampe": true,
-      "pistolet": false
+      "pistolet": false,
+      "cine": "pilote"
     },
     "pilote-arme": {
       "modele": "perso",
       "variante": "epoque-A",
       "tenue": "standard",
       "lampe": true,
-      "pistolet": true
+      "pistolet": true,
+      "cine": "pilote"
     },
     "camarade": {
       "modele": "perso",
       "variante": "epoque-C",
       "tenue": "boue",
       "lampe": false,
-      "pistolet": false
+      "pistolet": false,
+      "cine": "camarade",
+      "visage": {
+        "yeux": 1,
+        "paupieres": 0,
+        "expression": "zombie",
+        "peau": "zombie"
+      }
     },
     "colt": {
       "modele": "arme",
@@ -268,9 +272,13 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.3
+            "geste": "assis-commandes",
+            "calques": [
+              {
+                "geste": "pilotage",
+                "poids": 1
+              }
+            ]
           }
         ],
         "camarade-vol": [
@@ -281,9 +289,13 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0.5,
-            "vitesse": 0.3
+            "geste": "assis-bandage",
+            "calques": [
+              {
+                "geste": "respiration-difficile",
+                "poids": 1
+              }
+            ]
           }
         ]
       },
@@ -304,10 +316,8 @@
       "decor": "vol",
       "defilement": 1400,
       "provisoire": [
-        "dev.cinematique.provisoire.assis",
         "dev.cinematique.provisoire.cockpit",
-        "dev.cinematique.provisoire.bandage",
-        "dev.cinematique.provisoire.pale"
+        "dev.cinematique.provisoire.moteur"
       ],
       "cameras": [
         {
@@ -369,9 +379,13 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.3
+            "geste": "assis-commandes",
+            "calques": [
+              {
+                "geste": "pilotage",
+                "poids": 1
+              }
+            ]
           }
         ],
         "camarade-vol": [
@@ -382,18 +396,12 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0.5,
-            "vitesse": 0.2
-          }
-        ],
-        "bandage": [
-          {
-            "t": 0,
-            "position": [
-              4,
-              9,
-              34
+            "geste": "assis-bandage",
+            "calques": [
+              {
+                "geste": "respiration-difficile",
+                "poids": 1
+              }
             ]
           }
         ]
@@ -422,58 +430,86 @@
       "decor": "vol",
       "defilement": 1400,
       "provisoire": [
-        "dev.cinematique.provisoire.assis",
-        "dev.cinematique.provisoire.visage",
-        "dev.cinematique.provisoire.yeux",
-        "dev.cinematique.provisoire.bandage"
+        "dev.cinematique.provisoire.cockpit"
       ],
       "cameras": [
         {
           "t": 0,
           "position": [
-            -12,
-            9,
-            1561
+            -5,
+            5,
+            1552
           ],
           "cible": [
-            -34,
-            0,
-            1557
+            -27,
+            2,
+            1556
           ],
-          "focale": 35
+          "focale": 30
+        },
+        {
+          "t": 1,
+          "position": [
+            -12,
+            38,
+            1566
+          ],
+          "cible": [
+            -25,
+            0,
+            1549
+          ],
+          "focale": 30,
+          "interpolation": "coupe"
         },
         {
           "t": 3.2,
           "position": [
-            -14,
-            8,
-            1558
+            -13,
+            36,
+            1565
           ],
           "cible": [
-            -34,
+            -25,
             0,
-            1552
+            1548
           ],
-          "focale": 42,
+          "focale": 34,
           "interpolation": "douce",
           "secousse": {
-            "amplitude": 1.5,
+            "amplitude": 1.2,
             "frequence": 9
           }
         },
         {
-          "t": 5,
+          "t": 3.4,
           "position": [
-            -14,
-            8,
-            1558
+            -5,
+            5,
+            1552
           ],
           "cible": [
-            -34,
-            0,
-            1555
+            -25,
+            2,
+            1554
           ],
-          "focale": 42
+          "focale": 34,
+          "interpolation": "coupe"
+        },
+        {
+          "t": 5,
+          "position": [
+            -5,
+            5,
+            1552
+          ],
+          "cible": [
+            -27,
+            2,
+            1557
+          ],
+          "focale": 36,
+          "interpolation": "douce"
         }
       ],
       "acteurs": {
@@ -496,9 +532,13 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.3
+            "geste": "assis-commandes",
+            "calques": [
+              {
+                "geste": "pilotage",
+                "poids": 1
+              }
+            ]
           }
         ],
         "camarade-vol": [
@@ -509,49 +549,62 @@
               0,
               0
             ],
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.2
+            "geste": "assis-bandage",
+            "calques": [
+              {
+                "geste": "respiration-difficile",
+                "poids": 1
+              }
+            ],
+            "visage": {
+              "paupieres": 0.25,
+              "expression": "douleur"
+            }
+          },
+          {
+            "t": 1,
+            "geste": "tete-tombe",
+            "fondu": 0.2,
+            "visage": {
+              "paupieres": 0.3
+            }
           },
           {
             "t": 2,
-            "position": [
-              0,
-              0,
-              -5
-            ],
-            "pose": "repos",
-            "phase": 0.4
+            "visage": {
+              "paupieres": 1
+            }
+          },
+          {
+            "t": 2.2,
+            "calques": []
           },
           {
             "t": 3.2,
-            "pose": "touche",
-            "phase": 0,
-            "vitesse": 2.5
+            "geste": "spasme",
+            "fondu": 0.05,
+            "visage": {
+              "peau": "zombie",
+              "expression": "zombie",
+              "yeux": 0,
+              "paupieres": 1
+            }
+          },
+          {
+            "t": 3.4,
+            "geste": "redresse-zombie",
+            "fondu": 0.2,
+            "visage": {
+              "yeux": 0,
+              "paupieres": 1
+            }
           },
           {
             "t": 4,
-            "pose": "repos",
-            "phase": 0,
-            "vitesse": 0.1
-          }
-        ],
-        "bandage": [
-          {
-            "t": 0,
-            "position": [
-              4,
-              9,
-              34
-            ]
-          },
-          {
-            "t": 2,
-            "position": [
-              4,
-              9,
-              29
-            ]
+            "visage": {
+              "yeux": 1,
+              "paupieres": 0
+            }
           }
         ]
       },
@@ -579,26 +632,44 @@
       "decor": "vol",
       "defilement": 1600,
       "provisoire": [
-        "dev.cinematique.provisoire.lutte",
-        "dev.cinematique.provisoire.manche",
-        "dev.cinematique.provisoire.fumee-vol"
+        "dev.cinematique.provisoire.cockpit",
+        "dev.cinematique.provisoire.moteur"
       ],
       "cameras": [
         {
           "t": 0,
           "position": [
-            -4,
-            30,
-            1572
+            0,
+            44,
+            1578
           ],
           "cible": [
-            -14,
-            0,
-            1554
+            6,
+            3,
+            1556
           ],
           "focale": 26,
           "secousse": {
-            "amplitude": 3,
+            "amplitude": 2.5,
+            "frequence": 7
+          }
+        },
+        {
+          "t": 2.6,
+          "position": [
+            4,
+            44,
+            1576
+          ],
+          "cible": [
+            14,
+            6,
+            1555
+          ],
+          "focale": 28,
+          "interpolation": "douce",
+          "secousse": {
+            "amplitude": 2.5,
             "frequence": 7
           }
         },
@@ -643,7 +714,8 @@
               1500
             ],
             "cap": 0,
-            "roulis": 0
+            "roulis": 0,
+            "manche": 0
           },
           {
             "t": 2.8,
@@ -653,7 +725,13 @@
               1496
             ],
             "tangage": -4,
-            "roulis": 6
+            "roulis": 6,
+            "manche": 0
+          },
+          {
+            "t": 3.0,
+            "manche": 24,
+            "interpolation": "douce"
           },
           {
             "t": 3.5,
@@ -685,17 +763,13 @@
               0,
               0
             ],
-            "pose": "touche",
-            "phase": 0,
-            "vitesse": 2
+            "geste": "lutte-pilote",
+            "fondu": 0.3
           },
           {
-            "t": 1.4,
-            "position": [
-              -2,
-              0,
-              -2
-            ]
+            "t": 2.6,
+            "geste": "pousse-manche",
+            "fondu": 0.15
           }
         ],
         "camarade-vol": [
@@ -704,19 +778,26 @@
             "position": [
               0,
               0,
-              -5
+              0
             ],
-            "pose": "touche",
-            "phase": 0,
-            "vitesse": 2.5
+            "geste": "bond-cockpit",
+            "visage": {
+              "peau": "zombie",
+              "expression": "zombie",
+              "yeux": 1,
+              "paupieres": 0
+            }
           },
           {
-            "t": 1.2,
+            "t": 0.6,
             "position": [
-              26,
+              19,
               0,
-              -2
-            ]
+              4
+            ],
+            "geste": "lutte-camarade",
+            "fondu": 0.1,
+            "interpolation": "douce"
           }
         ]
       },
@@ -756,7 +837,24 @@
           "gain": 0.6,
           "provisoire": true
         }
-      ]
+      ],
+      "fumee": {
+        "acteur": "avion-vol",
+        "debut": 2.9,
+        "cadence": 30,
+        "vie": 2.1,
+        "point": [
+          118,
+          34,
+          14
+        ],
+        "montee": 30,
+        "ecart": 40,
+        "taille": [
+          80,
+          230
+        ]
+      }
     },
     {
       "id": "p05-crash",

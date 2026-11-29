@@ -42,8 +42,77 @@
   "zombie": { "browL": [0, 0, 0.18], "jaw": [0.32, 0, 0] }
  },
  "poses": {
-  "_note": "Poses fixes (côté gauche ; le droit en miroir), sur la base d'une animation de la copie. Les poses et gestes des plans arrivent aux parties C à E.",
-  "planche-mains": { "base": "repos", "angles": { "shoulderL": [-1.1, -0.3, 0], "elbowL": [-0.9, 0, 0], "wristL": [0.2, 0.5, 0] } }
+  "_note": "Poses nommées (repère du personnage : y en haut, z vers l'avant, x vers sa gauche ; côté gauche donné, le droit en miroir sauf s'il est donné). base : animation de la copie (ou neutre) ; depuis : héritage ; offsets.pelvis : bassin posé sur l'assise (racine du personnage sur le siège, js/core/cinematique/avion.js) ; mains : cinématique inverse vers une cible nommée (repère du personnage, calculée par la page : manche, gaz, épaules du pilote), un point [x, y, z] ou un point d'un os du personnage, puis prise des doigts. Provisoire.",
+  "planche-mains": { "base": "repos", "angles": { "shoulderL": [-1.1, -0.3, 0], "elbowL": [-0.9, 0, 0], "wristL": [0.2, 0.5, 0] } },
+  "assis": {
+   "base": "neutre",
+   "angles": { "hipL": [-1.5, 0, 0.12], "kneeL": [1.45, 0, 0], "ankleL": [0.1, 0, 0], "spine": [0.08, 0, 0], "chest": [0.04, 0, 0], "neck": [0.05, 0, 0], "shoulderL": [-0.35, 0, 0.12], "elbowL": [-0.7, 0, 0] },
+   "offsets": { "pelvis": [0, -23.2, 0] }
+  },
+  "assis-commandes": {
+   "depuis": "assis",
+   "angles": { "spine": [0.16, 0, 0], "chest": [0.04, 0, 0], "neck": [-0.02, 0, 0], "head": [-0.06, 0, 0], "wristL": [0.1, 0, -0.2], "wristR": [0.25, 0, 0.15] },
+   "mains": { "R": { "cible": "manche", "decalage": [0.6, 1.6, -1.6], "prise": "manche" }, "L": { "cible": "gaz", "decalage": [-0.8, 1.8, -1.2], "prise": "manche" } }
+  },
+  "assis-bandage": {
+   "depuis": "assis",
+   "angles": { "spine": [0.32, 0, 0.04], "chest": [0.14, 0, 0], "neck": [0.22, 0, 0], "head": [0.12, -0.1, 0.08], "shoulderL": [-0.62, -0.25, 0.08], "elbowL": [-1.35, 0, 0], "wristL": [0, 0.4, 0] },
+   "mains": { "R": { "os": "elbowL", "point": [0.4, -4.8, 3.6], "prise": "planche" } }
+  },
+  "assis-affaisse": {
+   "depuis": "assis-bandage",
+   "angles": { "spine": [0.4, 0, 0.1], "chest": [0.16, 0, 0.04], "neck": [0.55, 0.1, 0.12], "head": [0.3, 0.15, 0.2], "shoulderR": [0.08, 0, -0.12], "elbowR": [-0.35, 0, 0], "shoulderL": [-0.4, -0.15, 0.1], "elbowL": [-0.9, 0, 0] },
+   "mains": { "R": null }
+  },
+  "affaisse-crispe": {
+   "depuis": "assis-affaisse",
+   "angles": { "spine": [0.44, 0, -0.06], "chest": [0.12, 0, 0], "neck": [0.6, -0.1, -0.1], "head": [0.3, -0.12, -0.15], "shoulderL": [-0.55, -0.1, 0.25], "elbowL": [-1.2, 0, 0], "shoulderR": [-0.5, 0.1, -0.25], "elbowR": [-1.2, 0, 0], "thumbL": [-0.45, 0, 0.35], "indexL": [-0.85, 0, 0.1], "digitsL": [-0.95, 0, -0.1] }
+  },
+  "assis-zombie": {
+   "depuis": "assis",
+   "angles": { "spine": [0.3, 0, 0.06], "chest": [0.1, 0, 0], "neck": [0.08, 0, 0.14], "head": [-0.12, 0, 0.1], "shoulderL": [-0.95, -0.2, 0.18], "elbowL": [-1.05, 0, 0], "thumbL": [-0.45, 0, 0.35], "indexL": [-0.85, 0, 0.1], "digitsL": [-0.95, 0, -0.1] }
+  },
+  "bond": {
+   "depuis": "assis-zombie",
+   "angles": { "hipL": [-0.7, 0, 0.15], "kneeL": [0.9, 0, 0], "spine": [0.7, 0, 0], "chest": [0.2, 0, 0], "neck": [-0.3, 0, 0], "head": [-0.25, 0, 0] },
+   "offsets": { "pelvis": [0, -16, 4] },
+   "mains": { "L": { "cible": "epauleG", "prise": "griffe" }, "R": { "cible": "epauleD", "prise": "griffe" } }
+  },
+  "agrippe": {
+   "depuis": "bond",
+   "angles": { "hipL": [-1.1, 0, 0.15], "kneeL": [1.6, 0, 0], "spine": [0.45, 0, 0], "chest": [0.2, 0, 0], "neck": [0.05, 0, 0], "head": [0.05, 0, 0.12] },
+   "offsets": { "pelvis": [0, -17, 2] }
+  },
+  "agrippe-mord": {
+   "depuis": "agrippe",
+   "angles": { "spine": [0.78, -0.12, 0], "chest": [0.32, -0.1, 0], "neck": [0.35, -0.15, 0.1], "head": [0.3, -0.2, 0.15] }
+  },
+  "repousse": {
+   "depuis": "assis-commandes",
+   "angles": { "spine": [0.22, -0.4, 0], "chest": [0.08, -0.3, 0], "neck": [0, -0.55, 0], "head": [-0.1, -0.45, 0.05] },
+   "mains": { "L": { "cible": [-6, 30, -6], "prise": "ouverte" } }
+  },
+  "repousse-fort": {
+   "depuis": "repousse",
+   "angles": { "spine": [0.3, -0.55, 0.06], "chest": [0.12, -0.4, 0], "neck": [-0.05, -0.7, 0], "head": [-0.15, -0.55, 0.08] },
+   "mains": { "L": { "cible": [-8, 32, -9], "prise": "ouverte" } }
+  },
+  "pousse": {
+   "depuis": "repousse",
+   "angles": { "spine": [0.55, -0.25, 0], "chest": [0.22, -0.15, 0], "neck": [0.15, -0.3, 0], "head": [0.1, -0.2, 0] }
+  }
+ },
+ "gestes": {
+  "_note": "Gestes : clés (t de 0 à 1) de poses nommées, ou d'angles pour un geste additif (calque) ; duree en secondes ; boucle ; bruit (hasard décoratif par rng.js, graine de la timeline, nul en mouvement réduit). Provisoire.",
+  "pilotage": { "duree": 3.2, "boucle": true, "additif": true, "cles": [ { "t": 0, "angles": {} }, { "t": 0.3, "angles": { "neck": [0, 0.18, 0], "head": [0.02, 0.14, 0], "wristR": [0.06, 0, 0.04] } }, { "t": 0.55, "angles": { "neck": [0, -0.05, 0], "wristR": [-0.04, 0, -0.03] } }, { "t": 0.8, "angles": { "neck": [0, -0.2, 0], "head": [-0.02, -0.12, 0] } }, { "t": 1, "angles": {} } ] },
+  "respiration-difficile": { "duree": 1.6, "boucle": true, "additif": true, "cles": [ { "t": 0, "angles": {} }, { "t": 0.35, "angles": { "chest": [-0.07, 0, 0], "spine": [-0.03, 0, 0], "neck": [-0.05, 0, 0], "jaw": [0.16, 0, 0], "shoulderL": [0, 0, 0.04] } }, { "t": 0.6, "angles": { "chest": [-0.02, 0, 0], "jaw": [0.06, 0, 0] } }, { "t": 1, "angles": {} } ], "bruit": { "amplitude": 0.03, "frequence": 2.5, "os": ["chest", "neck"] } },
+  "tete-tombe": { "duree": 1.2, "cles": [ { "t": 0, "pose": "assis-bandage" }, { "t": 0.65, "pose": "assis-affaisse" }, { "t": 1, "pose": "assis-affaisse" } ] },
+  "spasme": { "duree": 0.6, "cles": [ { "t": 0, "pose": "assis-affaisse" }, { "t": 0.25, "pose": "affaisse-crispe", "courbe": "lineaire" }, { "t": 1, "pose": "affaisse-crispe" } ], "bruit": { "amplitude": 0.22, "frequence": 14, "os": ["spine", "chest", "neck", "head", "shoulderL", "shoulderR"] } },
+  "redresse-zombie": { "duree": 1.3, "cles": [ { "t": 0, "pose": "affaisse-crispe" }, { "t": 1, "pose": "assis-zombie" } ] },
+  "bond-cockpit": { "duree": 0.6, "cles": [ { "t": 0, "pose": "assis-zombie" }, { "t": 0.55, "pose": "bond", "courbe": "lineaire" }, { "t": 1, "pose": "agrippe" } ] },
+  "lutte-camarade": { "duree": 0.9, "boucle": true, "cles": [ { "t": 0, "pose": "agrippe" }, { "t": 0.5, "pose": "agrippe-mord" }, { "t": 1, "pose": "agrippe" } ], "bruit": { "amplitude": 0.06, "frequence": 5, "os": ["spine", "neck", "head"] } },
+  "lutte-pilote": { "duree": 1.1, "boucle": true, "cles": [ { "t": 0, "pose": "repousse" }, { "t": 0.5, "pose": "repousse-fort" }, { "t": 1, "pose": "repousse" } ], "bruit": { "amplitude": 0.08, "frequence": 4, "os": ["neck", "head"] } },
+  "pousse-manche": { "duree": 0.5, "cles": [ { "t": 0, "pose": "repousse-fort" }, { "t": 1, "pose": "pousse" } ] }
  },
  "paupiereFermee": 1.3,
  "transitionYeux": {

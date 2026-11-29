@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DUREE_PLAN_MAX, debutPlan, dureeTotale, estDebloquee, etatA, planIndexA, planPrecedent, planSuivant, sonsEntre, sonsUtilises, validerCatalogue, validerTimeline } from '../../js/core/cinematique/timeline.js';
-import { BUDGET, ECHELLE_JEU, ECHELLE_PERSOS, VERRIERE_ARRIERE, avionIntact } from '../../js/core/cinematique/avion.js';
+import { BUDGET, ECHELLE_JEU, ECHELLE_PERSOS, VERRIERE_ARRIERE, avionIntact, poigneeManche } from '../../js/core/cinematique/avion.js';
 import { modeleAvion } from '../../js/core/decor-epoque.js';
 
 const lire = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -182,9 +182,10 @@ describe('évaluation pure t → état', () => {
   });
 
   it('phase continue : une vitesse fait avancer la phase sans saut aux clés qui ne la redonnent pas ; sans vitesse, interpolée', () => {
-    const avance = [10, 10.5, 11].map((x) => etatA(tl, x).acteurs.find((a) => a.id === 'pilote-vol').phase);
-    expect(avance[1] - avance[0]).toBeCloseTo(0.15, 5);
-    expect(avance[2] - avance[1]).toBeCloseTo(0.15, 5);
+    // Plan 6 : pilote à terre, vitesse 0,5 cycle par seconde, clés de position à 3 et 4,2 s sans phase (aucun saut).
+    const avance = [30, 31.5, 33].map((x) => etatA(tl, x).acteurs.find((a) => a.id === 'pilote').phase);
+    expect(avance[1] - avance[0]).toBeCloseTo(0.75, 5);
+    expect(avance[2] - avance[1]).toBeCloseTo(0.75, 5);
     const relevage = etatA(tl, 42 + 2.8).acteurs.find((a) => a.id === 'pilote-arme');
     expect(relevage.pose).toBe('relevage');
     expect(relevage.phase).toBeCloseTo(0.5, 5);
@@ -192,8 +193,9 @@ describe('évaluation pure t → état', () => {
 
   it('mouvement réduit : aucune secousse ; un mouvement de caméra rapide devient une coupe franche', () => {
     const p3 = tl.plans[2];
-    const normal = etatA(tl, p3.debut + 4);
-    const reduit = etatA(tl, p3.debut + 4, { reduit: true });
+    // Secousse du spasme (plan 3, de 3,2 à 3,4 s).
+    const normal = etatA(tl, p3.debut + 3.3);
+    const reduit = etatA(tl, p3.debut + 3.3, { reduit: true });
     expect(normal.camera.position).not.toEqual(reduit.camera.position);
     const rapide = validerTimeline({
       schema: 1, id: 'essai', acteurs: {}, reduit: { vitesseMax: 100, angleMax: 60 },
@@ -237,7 +239,12 @@ describe('P-51 intact (js/core/cinematique/avion.js), à partir de modeleAvion s
     const xs = a.corps.filter((t) => t.part === 'verriere').flatMap((t) => t.p.map((q) => m(q[0])));
     expect(Math.min(...xs)).toBeCloseTo(VERRIERE_ARRIERE, 3);
     expect(Math.max(...xs)).toBeCloseTo(1.0, 3);
-    for (const p of ['siege-pilote-assise', 'siege-arriere-assise', 'siege-arriere-dossier', 'tableau-de-bord', 'manche']) expect(parts.has(p), p).toBe(true);
+    for (const p of ['siege-pilote-assise', 'siege-arriere-assise', 'siege-arriere-dossier', 'tableau-de-bord', 'manette']) expect(parts.has(p), p).toBe(true);
+    // Lot 14b (partie C) : manche à part (il pivote), poignée qui avance quand on le pousse ; places sur l'assise des sièges.
+    expect(a.manche.triangles.length).toBe(12);
+    expect(poigneeManche(ECHELLE_PERSOS, 20)[0]).toBeGreaterThan(poigneeManche(ECHELLE_PERSOS, 0)[0]);
+    expect(poigneeManche(ECHELLE_PERSOS, 0)).toEqual([21.175, 36.75, 0]);
+    expect(a.places.pilote[1]).toBeCloseTo(0.85 * ECHELLE_PERSOS, 3);
     expect(a.helice.pales.length).toBe(48);
     expect(new Set(a.helice.pales.map((t) => t.part)).size).toBe(4);
     expect(a.helice.disque.length).toBeGreaterThan(0);

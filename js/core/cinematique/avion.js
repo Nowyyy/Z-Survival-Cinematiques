@@ -15,11 +15,14 @@ const HEXA = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 
 const PALES = Object.freeze([20, 110, 200, 290]);
 const PALE = Object.freeze({ longueur: 1.7, pied: 0.15, corde: 0.24, epaisseur: 0.05 });
 const DISQUE = Object.freeze({ cotes: 16, rayon: 1.7, avance: 0.06 });
-// Places (m, repère de l'avion : x vers le nez, y en haut, z à droite) : assise du pilote et du passager. Le personnage est debout (aucune
-// pose assise en 14a) : sa racine est enfoncée pour que sa tête soit sous la verrière (voir RACINE_ASSIS).
+// Places (m, repère de l'avion : x vers le nez, y en haut, z à droite) : sièges du pilote et du passager. Lot 14b (partie C) : personnages
+// assis ; la racine d'un personnage est sur l'assise, à DOS du dossier (son bassin y repose, poses de data/cinematique/poses.json).
 const SIEGES = Object.freeze({ pilote: 0.25, arriere: -1.05 });
 const ASSISE = 0.85;
-const RACINE_ASSIS = -0.8; // m sous l'assise : racine d'un personnage debout (tête à 1,8 m, sous le haut de la verrière : 2,0 m) ; seules la tête et le haut des épaules dépassent du rebord (retours du propriétaire)
+const DOS = 0.2; // m devant le dossier : racine d'un personnage assis
+// Commandes (m) : manche (pied sur le plancher, poignée en haut ; il pivote vers l'avant autour de l'axe z), manette des gaz sur la paroi gauche.
+export const MANCHE = Object.freeze({ x: 0.605, pied: 0.5, longueur: 0.55, demi: 0.025 });
+export const GAZ = Object.freeze({ x: 0.15, y: 1.1, z: -0.36 });
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -142,13 +145,25 @@ function piecesCockpit(s) {
     ...siege('siege-pilote', SIEGES.pilote),
     ...siege('siege-arriere', SIEGES.arriere),
     boite('tableau-de-bord', P, 'cockpit', [0.92, 0.98], [1.05, 1.5], [-0.36, 0.36], s),
-    boite('manche', P, 'cockpit', [0.58, 0.63], [0.5, 1.05], [-0.025, 0.025], s),
+    boite('manette', P, 'cockpit', [GAZ.x - 0.05, GAZ.x + 0.05], [GAZ.y - 0.04, GAZ.y + 0.04], [GAZ.z - 0.06, GAZ.z + 0.02], s),
     boite('cloison', P, 'cockpit', [-1.62, -1.58], [0.4, 1.45], [-0.4, 0.4], s),
   ];
 }
 
+// Manche, dans le repère de son pied (il tourne autour de l'axe z : angle positif = poussé vers l'avant).
+function pieceManche(s) {
+  const d = MANCHE.demi;
+  return boite('manche', 'provisoire', 'manche', [-d, d], [0, MANCHE.longueur], [-d, d], s);
+}
+
+// Poignée du manche (unités, repère de l'avion) pour un angle (degrés, positif vers l'avant).
+export function poigneeManche(echelle = ECHELLE_PERSOS, angle = 0) {
+  const a = (Number.isFinite(angle) ? angle : 0) * (Math.PI / 180);
+  return [r3((MANCHE.x + MANCHE.longueur * Math.sin(a)) * echelle), r3((MANCHE.pied + MANCHE.longueur * Math.cos(a)) * echelle), 0];
+}
+
 // → { echelle, corps: triangles (fuselage, ailes, queue, verrière, marquages, cockpit si demandé), helice: { moyeu, pales, disque },
-//     places: { pilote, arriere } (racine d'un personnage, en unités), stats }.
+//     places: { pilote, arriere } (racine d'un personnage assis, en unités), manche: { pied, triangles } (si cockpit), gaz (unités), stats }.
 export function avionIntact({ echelle = ECHELLE_PERSOS, cockpit = true } = {}) {
   const { modele, echelle: s0 } = modeleAvion('p51');
   const s = s0; // les pièces de modeleAvion sont en unités du jeu (22 par mètre) : tout est construit à cette échelle puis mis à l'échelle k
@@ -162,14 +177,18 @@ export function avionIntact({ echelle = ECHELLE_PERSOS, cockpit = true } = {}) {
   const pales = trianguler(h.pales, k);
   const disque = trianguler(h.disque, k);
   const moyeu = [r3(4.7 * s * k), r3(0.8 * s * k), 0];
-  const place = (x) => [r3(x * s * k), r3((ASSISE + RACINE_ASSIS) * s * k), 0];
+  const place = (x) => [r3((x - 0.25 + DOS) * s * k), r3(ASSISE * s * k), 0];
   const nb = (g) => corps.filter((t) => t.group === g).length;
   const exterieur = corps.filter((t) => t.group !== 'cockpit').length + pales.length + disque.length;
+  const manche = cockpit ? { pied: [r3(MANCHE.x * s * k), r3(MANCHE.pied * s * k), 0], triangles: trianguler([pieceManche(s)], k) } : null;
+  const nManche = manche ? manche.triangles.length : 0;
   return {
     echelle: s0 * k,
     corps,
     helice: { moyeu, pales, disque },
     places: { pilote: place(SIEGES.pilote), arriere: place(SIEGES.arriere) },
-    stats: { corps: corps.length, cockpit: nb('cockpit'), pales: pales.length, disque: disque.length, exterieur, total: corps.length + pales.length + disque.length },
+    manche,
+    gaz: [r3(GAZ.x * s * k), r3(GAZ.y * s * k), r3(GAZ.z * s * k)],
+    stats: { corps: corps.length, cockpit: nb('cockpit') + nManche, pales: pales.length, disque: disque.length, exterieur, total: corps.length + nManche + pales.length + disque.length },
   };
 }
